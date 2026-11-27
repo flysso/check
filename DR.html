@@ -1000,7 +1000,7 @@ function syOk(){return SY.on&&/^[A-Za-z0-9]{12,48}$/.test(SY.code||'');}
 function syUrl(){return FB_DEFAULT+'/sync/'+SY.code+'.json';}
 function syStat(t,bad){SY.msg=t;SY.bad=!!bad;sySave();var e=document.getElementById('syStat');if(e){e.textContent=t;e.className='sysmsg'+(bad?' bad':'');}}
 function syTime(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
-function syQueue(){if(!syOk())return;clearTimeout(syT);syT=setTimeout(syPush,1500);}
+function syQueue(){if(!syOk())return;clearTimeout(syT);syT=setTimeout(syPush,500);}
 function syErr(e,what){
   var m=String(e&&e.message||'');
   if(/http 40[13]/.test(m))return what+'못했어요: Firebase 규칙이 막고 있어요 (Realtime Database → 규칙 탭에 안내한 내용을 붙여 넣고 게시)';
@@ -1438,7 +1438,7 @@ function renderToday(){
         '<div class="tbody"><div class="clk" data-act="edit" data-k="'+k+'" role="button" tabindex="0" aria-label="'+esc(t.name)+' 수정"><div class="tn">'+lbTag(t.cat)+''+esc(t.name)+(t.memo?' <span class="tmemo">'+esc(t.memo)+'</span>':'')+'</div>'+
         '<div class="ts">예상 '+t.min+'분'+(t.kind==='x'?' <span class="tag x">'+(isToday?'오늘만':'이날만')+'</span>':'')+(skip?' <span class="tag">'+(isToday?'오늘':'이날')+' 건너뜀</span>':'')+(done&&r.pts?' · <span class="tag ok">+'+r.pts+'P</span>':'')+'<span class="ov">'+(over?' <span class="tag bad">⏰ 초과</span>':'')+'</span></div></div>'+
         '<div class="pgw" data-k="'+k+'">'+(skip?'':pgHtml(t))+'</div></div>'+
-        '<div class="tt">'+(ui.delKey===k?'<span class="muted">'+(t.kind==='r'?(ui.date===todayKey()?'오늘만 지워져요':'이날만 지워져요'):'지워져요')+'</span><button class="btn sm danger" data-act="rowdelgo" data-k="'+k+'">삭제</button><button class="btn sm ghost" data-act="rowdelx">취소</button>':btn+'<button class="more del" data-act="rowdel" data-k="'+k+'" aria-label="'+esc(t.name)+' 삭제"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button><button class="more" data-act="menu" data-k="'+k+'" aria-label="더 보기" aria-haspopup="true" aria-expanded="'+(ui.menuKey===k)+'">⋯</button>')+'</div>'+menu+'</div>';
+        '<div class="tt">'+(ui.delKey===k?'<span class="muted">'+(t.kind==='r'?'어디서 지울까요?':'지워져요')+'</span><button class="btn sm danger" data-act="rowdelgo" data-k="'+k+'">'+(t.kind==='r'?'오늘만':'삭제')+'</button>'+(t.kind==='r'?'<button class="btn sm danger" data-act="rowdelall" data-k="'+k+'">모든 요일</button>':'')+'<button class="btn sm ghost" data-act="rowdelx">취소</button>':btn+'<button class="more del" data-act="rowdel" data-k="'+k+'" aria-label="'+esc(t.name)+' 삭제"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button><button class="more" data-act="menu" data-k="'+k+'" aria-label="더 보기" aria-haspopup="true" aria-expanded="'+(ui.menuKey===k)+'">⋯</button>')+'</div>'+menu+'</div>';
     }).join('')+'</div>';
   }
   h+='</div>';
@@ -1741,7 +1741,7 @@ function openModal(t){
   ui.modal={k:t.kind+':'+t.id,min:t.min,cat:catOf(t.cat).id,recent:recent,confirm:false};
   var h='<div class="mback" id="mback"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" tabindex="-1">'+
     '<div class="mhead"><h2 id="mTitle">'+esc(t.name)+'</h2><button class="mx" data-act="mclose" aria-label="닫기">✕</button></div>'+
-    '<div class="addrow" style="margin-bottom:14px"><button class="btn ghost" data-act="mskip">'+(isToday?'오늘은':'이날은')+' 건너뛰기</button><button class="btn ghost" data-act="mdelete" id="mDel">삭제</button></div>'+
+    '<div class="addrow" style="margin-bottom:14px"><button class="btn ghost" data-act="mskip">'+(isToday?'오늘은':'이날은')+' 건너뛰기</button><button class="btn ghost" data-act="mdelete" id="mDel">'+(isX?'삭제':'오늘만 삭제')+'</button>'+(isX?'':'<button class="btn ghost" data-act="mdeleteall" id="mDelAll">모든 요일 삭제</button>')+'</div>'+
     '<label class="mlbl" for="mName">할 일 이름</label><input id="mName" class="txt mbig" maxlength="40" value="'+esc(t.name)+'">'+
     '<label class="mlbl" for="mMemo">📝 할 일 상세 (예: 최상위 P78~80)</label><input id="mMemo" class="txt" style="width:100%" maxlength="80" placeholder="'+(isToday?'오늘':'이날')+' 할 범위나 상세" value="'+esc(t.memo||'')+'" data-def="'+esc(t.kind==='r'?((DB.routines[DB.cur].filter(function(x){return x.id===t.id;})[0]||{}).memo||''):'')+'">'+(t.kind==='r'?'<p class="muted" style="margin:4px 0 12px">여기서 고치면 '+(isToday?'오늘':'이날')+'만 바뀌어요. 매주 같은 상세는 루틴 탭에서 바꿔요.'+(t.memoEdited?' <button class="btn sm ghost" data-act="mmemoreset">기본 상세로 되돌리기</button>':'')+'</p>':'')+
     (recent.length?'<p class="mlbl">최근 쓴 할 일 · 누르면 입력돼요</p><div class="chips">'+recent.map(function(r,i){return recChip(r,'mrecent',i);}).join('')+'</div>':'')+
@@ -2073,6 +2073,12 @@ document.addEventListener('click',function(e){
     else hideToday(DB.cur,ui.date,td.id);
     closeModal();save();render();toast('지웠어요');
   }
+  else if(a==='mdeleteall'){
+    var tdl2=findTask(ui.modal.k);if(!tdl2){closeModal();return;}
+    if(!ui.modal.confirmAll){ui.modal.confirmAll=true;el.textContent='정말 모든 요일에서 삭제';el.classList.remove('ghost');el.classList.add('danger');var nt2=document.getElementById('mNote');if(nt2)nt2.innerHTML='<b>이 루틴이 모든 요일에서 지워져요.</b><br><span class="muted">지난 기록은 그대로 남아요.</span>';return;}
+    DB.routines[DB.cur]=DB.routines[DB.cur].filter(function(x){return x.id!==tdl2.id;});
+    closeModal();save();render();toast('이 루틴을 모든 요일에서 지웠어요');
+  }
   else if(a==='mmemoreset'){var mi=document.getElementById('mMemo');if(mi)mi.value=mi.getAttribute('data-def')||'';}
   else if(a==='msave'){
     var tm=findTask(ui.modal.k);if(!tm){closeModal();return;}
@@ -2127,6 +2133,11 @@ document.addEventListener('click',function(e){
   else if(a==='dsort'){ui.doneSort=id;render();}
   else if(a==='rowdel'){ui.delKey=k;ui.menuKey=null;render();}
   else if(a==='rowdelx'){ui.delKey=null;render();}
+  else if(a==='rowdelall'){
+    var tda=findTask(k);ui.delKey=null;
+    if(tda&&tda.kind==='r'){DB.routines[DB.cur]=DB.routines[DB.cur].filter(function(x){return x.id!==tda.id;});if(ui.editId===tda.id)ui.editId=null;save();toast('이 루틴을 모든 요일에서 지웠어요');}
+    render();
+  }
   else if(a==='rowdelgo'){
     var tdl=findTask(k);ui.delKey=null;
     if(tdl){
