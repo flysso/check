@@ -428,7 +428,9 @@
   .stk-layer.edit .stk.sel .stk-del{display:flex;top:-12px;right:-12px;width:22px;height:22px;border-radius:50%;background:#ff7a95;color:#fff;font-size:11px;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;}
   .stk-layer.edit .stk.sel .stk-rs{display:block;right:-11px;bottom:-11px;width:20px;height:20px;border-radius:50%;background:var(--sky);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:nwse-resize;touch-action:none;}
   .calc.empty{border:none;background:none;cursor:default;}
-  .calc.today{border-color:var(--sky);box-shadow:0 0 0 1px var(--sky) inset;}
+  .calc.today:not(.sel){background:var(--sky-light);}
+  .calc.today:not(.sel)>span{font-weight:700;}
+  .lg.tdfill{border-radius:3px;background:var(--sky-light);border:1.5px solid transparent;}
   .calc.sel,.calc.sel.sun,.calc.sel.sat{background:linear-gradient(100deg,var(--sky),var(--mint));color:#fff;border-color:transparent;}
   .cdots{display:flex;gap:3px;height:6px;}.cdots i,.lg{width:6px;height:6px;border-radius:50%;display:inline-block;}
   i.dd,.lg.dd{background:#e0566b;}i.ok,.lg.ok{background:#3fb86b;}i.part,.lg.part{background:#f2b53a;}
@@ -988,7 +990,7 @@ function normalize(db){
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
 function load(){try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(validDB(o))return normalize(o);}}catch(e){}return defaultDB();}
-function save(){DB.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(DB));syQueue();}catch(e){if(!storageWarned){storageWarned=true;toast('이 브라우저에서는 저장할 수 없어요. 설정에서 내보내기로 백업해 주세요');}}}
+function save(){try{if(typeof ui!=='undefined'&&ui.tab==='today'&&ui.date){var l0=peekLog(DB.cur,ui.date);if(l0){var s0=dayStats(DB.cur,ui.date);if(s0.total>0&&s0.done===s0.total)l0.ok=1;else if(l0.ok)delete l0.ok;}}}catch(e0){}DB.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(DB));syQueue();}catch(e){if(!storageWarned){storageWarned=true;toast('이 브라우저에서는 저장할 수 없어요. 설정에서 내보내기로 백업해 주세요');}}}
 
 /* ---------- 기기 연동 (Firebase Realtime Database REST) ---------- */
 var SKEY='skyRoutine.sync';
@@ -1402,10 +1404,10 @@ function renderCal(){
   for(i=1;i<=dim;i++){
     k=y+'-'+pad(mo+1)+'-'+pad(i);st=dayStats(pid,k);
     hasD=(dds[k]||[]).some(isDD);hasM=(dds[k]||[]).some(function(x){return !isDD(x);});dots='';
-    hn=holName(k);cls='calc'+(st.total&&st.done===st.total?' allok':'')+((first.getDay()+i-1)%7===0||hn?' sun':(first.getDay()+i-1)%7===6?' sat':'')+(k===today?' today':'')+(k===sel?' sel':'')+(hasD?' hasdd':'');
+    hn=holName(k);var lgk=peekLog(pid,k);cls='calc'+((st.total&&st.done===st.total)||(lgk&&lgk.ok&&st.done>0)?' allok':'')+((first.getDay()+i-1)%7===0||hn?' sun':(first.getDay()+i-1)%7===6?' sat':'')+(k===today?' today':'')+(k===sel?' sel':'')+(hasD?' hasdd':'');
     h+='<button class="'+cls+'" data-act="calsel" data-id="'+k+'"><span>'+i+'</span>'+(hn?'<em class="hol">'+esc(holShort(hn))+'</em>':'')+cmh(dds[k],hn?2:3)+'<div class="cdots">'+dots+'</div></button>';
   }
-  h+='</div><p class="muted" style="margin:8px 0 0"><i class="lg okfill"></i> 할 일 모두 완료</p>'+stkLayerHtml()+'</div>'+stkCardHtml();
+  h+='</div><p class="muted" style="margin:8px 0 0"><i class="lg tdfill"></i> 오늘 &nbsp; <i class="lg okfill"></i> 할 일 모두 완료</p>'+stkLayerHtml()+'</div>'+stkCardHtml();
   var sd=parseKey(sel),sdd=dds[sel]||[];
   h+='<div class="card"><h3>'+(sd.getMonth()+1)+'월 '+sd.getDate()+'일 ('+WD[sd.getDay()]+')'+(holName(sel)?' <span class="holtag">'+esc(holName(sel))+'</span>':'')+'</h3>'+
     (sdd.length?sdd.map(function(x){return '<div class="ddrow"><span>'+(x.ico!=null?'':(isDD(x)?'🎯 ':'📝 '))+ddNm(x,20)+'</span><span style="display:flex;align-items:center;gap:8px">'+(isDD(x)?'<b class="ddn"'+ddCs(x)+'>'+ddLabel(ddDiff(x.date))+'</b>':'')+'<button class="ic" data-act="edd" data-id="'+x.id+'" aria-label="수정">✏️</button></span></div>';}).join(''):'<p class="muted" style="margin:4px 0 8px">이날 이벤트는 없어요</p>')+
@@ -2398,6 +2400,7 @@ document.addEventListener('keydown',function(e){
   if(m){var b=document.querySelector('[data-act="'+m+'"]');if(b)b.click();}
 });
 
+(function(){try{var LG=DB.logs[DB.cur]||{},tk=todayKey(),ch=false;Object.keys(LG).forEach(function(k){var l=LG[k];if(!l||l.ok||k>=tk)return;var s1=dayStats(DB.cur,k);if(s1.total>0&&s1.done===s1.total){l.ok=1;ch=true;}});if(ch)save();}catch(e){}})();
 render();
 setInterval(tick,1000);
 if(syOk())syPull(false);
