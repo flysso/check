@@ -961,7 +961,7 @@ function normalize(db){
   db.cats=db.cats.filter(function(c){return c&&typeof c.id==='string'&&typeof c.name==='string';}).map(function(c){var dc=DEFAULT_CATS.filter(function(d){return d.id===c.id;})[0];return {id:c.id,name:c.name,icon:ICONS[c.icon]?c.icon:'star',color:LC.indexOf(c.color)>-1?c.color:(dc?dc.color:'gray')};});
   if(!db.cats.some(function(c){return c.id==='etc';}))db.cats.push({id:'etc',name:'기타',icon:'star',color:'gray'});
   db.settings=db.settings||{};if(db.settings.sound===undefined)db.settings.sound=true;if(db.settings.notify===undefined)db.settings.notify=false;if(db.settings.brk===undefined)db.settings.brk=false;
-  ['routines','logs','rewards','redeemed','treasure','ddays','stickers','mydraw'].forEach(function(k){db[k]=db[k]||{};});
+  ['routines','logs','rewards','redeemed','treasure','ddays','stickers','mydraw','oldr'].forEach(function(k){db[k]=db[k]||{};});
   db.notes=(db.notes&&typeof db.notes==='object')?db.notes:{};
   db.bonus=(db.bonus&&typeof db.bonus==='object'&&!Array.isArray(db.bonus))?db.bonus:{};
   db.profiles.forEach(function(p){
@@ -972,6 +972,7 @@ function normalize(db){
     /* Firebase는 빈 배열/객체를 지우고 배열을 객체로 바꾸기도 해서 다시 모양을 맞춘다 */
     db.routines[p.id]=fbArr(db.routines[p.id]).filter(function(r){return r&&typeof r==='object';});
     db.routines[p.id].forEach(function(r){r.days=fbArr(r.days);});
+    db.oldr[p.id]=fbArr(db.oldr[p.id]).filter(function(r){return r&&typeof r==='object';});db.oldr[p.id].forEach(function(r){r.days=fbArr(r.days);});
     db.rewards[p.id]=fbArr(db.rewards[p.id]);db.redeemed[p.id]=fbArr(db.redeemed[p.id]);
     db.bonus[p.id]=fbArr(db.bonus[p.id]).filter(function(b){return b&&typeof b==='object'&&isFinite(+b.pts);});
     var LG=db.logs[p.id];
@@ -1057,9 +1058,28 @@ function peekLog(pid,key){return (DB.logs[pid]||{})[key]||null;}
 function ensureLog(pid,key){DB.logs[pid]=DB.logs[pid]||{};var l=DB.logs[pid][key]=DB.logs[pid][key]||{t:{},x:[]};if(!l.h)l.h={};return l;}
 function tasksFor(pid,key){
   var wd=parseKey(key).getDay(),out=[],log=peekLog(pid,key);
-  (DB.routines[pid]||[]).forEach(function(r){if(r.days.indexOf(wd)<0||(r.from&&key<r.from)||(log&&log.h&&log.h[r.id]))return;var mo=(log&&log.m&&log.m[r.id]!==undefined);out.push({kind:'r',id:r.id,name:r.name,min:r.min,cat:r.cat||'etc',sample:!!r.sample,memo:mo?log.m[r.id]:(r.memo||''),memoEdited:mo,rec:(log&&log.t[r.id])||null});});
+  var seen={};
+  (DB.routines[pid]||[]).concat((DB.oldr&&DB.oldr[pid])||[]).forEach(function(r){seen[r.id]=1;if(r.days.indexOf(wd)<0||(r.from&&key<r.from)||(r.to&&key>r.to)||(log&&log.h&&log.h[r.id]))return;var mo=(log&&log.m&&log.m[r.id]!==undefined);out.push({kind:'r',id:r.id,name:r.name,min:r.min,cat:r.cat||'etc',sample:!!r.sample,memo:mo?log.m[r.id]:(r.memo||''),memoEdited:mo,rec:(log&&log.t[r.id])||null});});
+  if(log&&key<todayKey())Object.keys(log.t).forEach(function(id){var t=log.t[id];if(seen[id]||!t||!t.done||(log.h&&log.h[id]))return;if(log.x.some(function(x){return x.id===id;}))return;out.push({kind:'o',id:id,name:'지워진 루틴',min:Math.max(1,Math.round((+t.acc||0)/60)),cat:'etc',sample:false,memo:'',memoEdited:false,rec:t});});
   if(log)log.x.forEach(function(x){out.push({kind:'x',id:x.id,name:x.name,min:x.min,cat:x.cat||'etc',sample:false,memo:x.memo||'',memoEdited:false,rec:x});});
   return out;
+}
+function findRoutine(pid,id){return (DB.routines[pid]||[]).filter(function(x){return x.id===id;})[0]||((DB.oldr&&DB.oldr[pid])||[]).filter(function(x){return x.id===id;})[0]||null;}
+function retireRoutine(pid,r){DB.oldr=DB.oldr||{};var o=JSON.parse(JSON.stringify(r));o.to=addDays(todayKey(),-1);(DB.oldr[pid]=DB.oldr[pid]||[]).push(o);}
+function removeRoutine(pid,id){var r=(DB.routines[pid]||[]).filter(function(x){return x.id===id;})[0];if(!r)return;var td=todayKey();if(!(r.from&&r.from>=td))retireRoutine(pid,r);DB.routines[pid]=DB.routines[pid].filter(function(x){return x.id!==id;});}
+function editRoutine(pid,r,ch){
+  var td=todayKey(),changed=Object.keys(ch).some(function(k){return JSON.stringify(r[k])!==JSON.stringify(ch[k]);});
+  if(changed&&!(r.from&&r.from>=td)){
+    retireRoutine(pid,r);var oid=r.id,nid=uid();
+    var LG=DB.logs[pid]||{};
+    Object.keys(LG).forEach(function(k){if(k<td)return;var l=LG[k];if(!l)return;
+      if(l.t&&l.t[oid]){l.t[nid]=l.t[oid];delete l.t[oid];}
+      if(l.h&&l.h[oid]){l.h[nid]=l.h[oid];delete l.h[oid];}
+      if(l.m&&l.m[oid]!==undefined){l.m[nid]=l.m[oid];delete l.m[oid];}
+      if(Array.isArray(l.o))l.o=l.o.map(function(x){return x===oid?nid:x;});});
+    r.id=nid;r.from=td;delete r.to;
+  }
+  Object.keys(ch).forEach(function(k){r[k]=ch[k];});r.sample=false;return r;
 }
 function hideToday(pid,key,rid){var lg=ensureLog(pid,key);lg.h[rid]=1;delete lg.t[rid];}
 function recOf(pid,key,t){
@@ -1943,7 +1963,7 @@ function saveRoutine(){
   if(m===null){e.textContent='시간은 1~600분 사이로 넣어 주세요';return;}
   if(!ui.formDays.length){e.textContent='요일을 하나 이상 골라 주세요';return;}
   var list=DB.routines[DB.cur],rmemo=document.getElementById('rMemo').value.trim();
-  if(ui.editId){var r=list.filter(function(x){return x.id===ui.editId;})[0];if(r){r.name=n;r.min=m;r.cat=ui.formCat;r.days=ui.formDays.slice();r.memo=rmemo;r.sample=false;}ui.editId=null;}
+  if(ui.editId){var r=list.filter(function(x){return x.id===ui.editId;})[0];if(r)editRoutine(DB.cur,r,{name:n,min:m,cat:ui.formCat,days:ui.formDays.slice(),memo:rmemo});ui.editId=null;}
   else list.push({id:uid(),name:n,min:m,cat:ui.formCat,memo:rmemo,days:ui.formDays.slice(),from:todayKey()});
   ui.formDays=[ui.rwDay];ui.formCat='subj';save();render();toast('저장했어요');
 }
@@ -2086,7 +2106,7 @@ document.addEventListener('click',function(e){
   else if(a==='mdeleteall'){
     var tdl2=findTask(ui.modal.k);if(!tdl2){closeModal();return;}
     if(!ui.modal.confirmAll){ui.modal.confirmAll=true;el.textContent='정말 모든 요일에서 삭제';el.classList.remove('ghost');el.classList.add('danger');var nt2=document.getElementById('mNote');if(nt2)nt2.innerHTML='<b>이 루틴이 모든 요일에서 지워져요.</b><br><span class="muted">지난 기록은 그대로 남아요.</span>';return;}
-    DB.routines[DB.cur]=DB.routines[DB.cur].filter(function(x){return x.id!==tdl2.id;});
+    removeRoutine(DB.cur,tdl2.id);
     closeModal();save();render();toast('이 루틴을 모든 요일에서 지웠어요');
   }
   else if(a==='mmemoreset'){var mi=document.getElementById('mMemo');if(mi)mi.value=mi.getAttribute('data-def')||'';}
@@ -2094,7 +2114,7 @@ document.addEventListener('click',function(e){
     var tm=findTask(ui.modal.k);if(!tm){closeModal();return;}
     var nm2=document.getElementById('mName').value.trim(),er2=document.getElementById('mErr');
     if(!nm2){er2.textContent='할 일 이름을 적어 주세요';return;}
-    if(tm.kind==='r'){var rt=DB.routines[DB.cur].filter(function(x){return x.id===tm.id;})[0];if(rt){rt.name=nm2;rt.min=ui.modal.min;rt.cat=ui.modal.cat;rt.sample=false;}
+    if(tm.kind==='r'){var rt=findRoutine(DB.cur,tm.id),ch2={name:nm2,min:ui.modal.min,cat:ui.modal.cat};if(rt){if(ui.date>=todayKey()&&(DB.routines[DB.cur].indexOf(rt)>=0)){var oid2=rt.id;editRoutine(DB.cur,rt,ch2);tm.id=rt.id;}else{rt.name=nm2;rt.min=ui.modal.min;rt.cat=ui.modal.cat;rt.sample=false;}}
       var mv=document.getElementById('mMemo').value.trim(),dv=((rt&&rt.memo)||''),lgm=ensureLog(DB.cur,ui.date);lgm.m=lgm.m||{};
       if(mv===dv)delete lgm.m[tm.id];else lgm.m[tm.id]=mv;}
     else{var rx=recOf(DB.cur,ui.date,tm);rx.name=nm2;rx.min=ui.modal.min;rx.cat=ui.modal.cat;rx.memo=document.getElementById('mMemo').value.trim();}
@@ -2145,7 +2165,7 @@ document.addEventListener('click',function(e){
   else if(a==='rowdelx'){ui.delKey=null;render();}
   else if(a==='rowdelall'){
     var tda=findTask(k);ui.delKey=null;
-    if(tda&&tda.kind==='r'){DB.routines[DB.cur]=DB.routines[DB.cur].filter(function(x){return x.id!==tda.id;});if(ui.editId===tda.id)ui.editId=null;save();toast('이 루틴을 모든 요일에서 지웠어요');}
+    if(tda&&tda.kind==='r'){removeRoutine(DB.cur,tda.id);if(ui.editId===tda.id)ui.editId=null;save();toast('이 루틴을 모든 요일에서 지웠어요');}
     render();
   }
   else if(a==='rowdelgo'){
@@ -2221,7 +2241,7 @@ document.addEventListener('click',function(e){
   else if(a==='saver')saveRoutine();
   else if(a==='editr'){var r=DB.routines[DB.cur].filter(function(x){return x.id===id;})[0];if(r){ui.editId=id;ui.formDays=r.days.slice();ui.formCat=r.cat||'etc';render();document.getElementById('rName').focus();}}
   else if(a==='cancele'){ui.editId=null;ui.formDays=[ui.rwDay];render();}
-  else if(a==='delr'){DB.routines[DB.cur]=DB.routines[DB.cur].filter(function(x){return x.id!==id;});if(ui.editId===id)ui.editId=null;save();render();toast('지웠어요');}
+  else if(a==='delr'){removeRoutine(DB.cur,id);if(ui.editId===id)ui.editId=null;save();render();toast('지웠어요');}
   else if(a==='sampleR')addSampleRoutines();
   else if(a==='sampleW')addSampleRewards();
   else if(a==='swk'){ui.statWeek=d==='0'?0:ui.statWeek+(+d);render();}
