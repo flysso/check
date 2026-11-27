@@ -1049,7 +1049,7 @@ function peekLog(pid,key){return (DB.logs[pid]||{})[key]||null;}
 function ensureLog(pid,key){DB.logs[pid]=DB.logs[pid]||{};var l=DB.logs[pid][key]=DB.logs[pid][key]||{t:{},x:[]};if(!l.h)l.h={};return l;}
 function tasksFor(pid,key){
   var wd=parseKey(key).getDay(),out=[],log=peekLog(pid,key);
-  (DB.routines[pid]||[]).forEach(function(r){if(r.days.indexOf(wd)<0||(log&&log.h&&log.h[r.id]))return;var mo=(log&&log.m&&log.m[r.id]!==undefined);out.push({kind:'r',id:r.id,name:r.name,min:r.min,cat:r.cat||'etc',sample:!!r.sample,memo:mo?log.m[r.id]:(r.memo||''),memoEdited:mo,rec:(log&&log.t[r.id])||null});});
+  (DB.routines[pid]||[]).forEach(function(r){if(r.days.indexOf(wd)<0||(r.from&&key<r.from)||(log&&log.h&&log.h[r.id]))return;var mo=(log&&log.m&&log.m[r.id]!==undefined);out.push({kind:'r',id:r.id,name:r.name,min:r.min,cat:r.cat||'etc',sample:!!r.sample,memo:mo?log.m[r.id]:(r.memo||''),memoEdited:mo,rec:(log&&log.t[r.id])||null});});
   if(log)log.x.forEach(function(x){out.push({kind:'x',id:x.id,name:x.name,min:x.min,cat:x.cat||'etc',sample:false,memo:x.memo||'',memoEdited:false,rec:x});});
   return out;
 }
@@ -1936,12 +1936,12 @@ function saveRoutine(){
   if(!ui.formDays.length){e.textContent='요일을 하나 이상 골라 주세요';return;}
   var list=DB.routines[DB.cur],rmemo=document.getElementById('rMemo').value.trim();
   if(ui.editId){var r=list.filter(function(x){return x.id===ui.editId;})[0];if(r){r.name=n;r.min=m;r.cat=ui.formCat;r.days=ui.formDays.slice();r.memo=rmemo;r.sample=false;}ui.editId=null;}
-  else list.push({id:uid(),name:n,min:m,cat:ui.formCat,memo:rmemo,days:ui.formDays.slice()});
+  else list.push({id:uid(),name:n,min:m,cat:ui.formCat,memo:rmemo,days:ui.formDays.slice(),from:todayKey()});
   ui.formDays=[ui.rwDay];ui.formCat='subj';save();render();toast('저장했어요');
 }
 function addSampleRoutines(){
   var L=DB.routines[DB.cur];
-  sampleList().forEach(function(r){L.push(r);});
+  sampleList().forEach(function(r){r.from=todayKey();L.push(r);});
   DB.sampleV=SAMPLE_V;
   save();render();toast('샘플 루틴을 넣었어요. 필요 없으면 지워도 돼요');
 }
