@@ -37,7 +37,10 @@
   }
   *{box-sizing:border-box;}
   body{margin:0;padding:0 0 60px;font-family:var(--font-main);background:var(--bg);background-image:var(--bg-grad);color:var(--text);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;}
+  @font-face{font-family:'OngleipParkDahyeon';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2411-3@1.0/Ownglyph_ParkDaHyun.woff2') format('woff2');font-weight:normal;font-display:swap;}
   h1,h2,h3{margin:0;font-family:var(--font-main);font-weight:400;}
+  #siteTitle{font-family:'OngleipParkDahyeon',var(--font-main);font-size:24px;}
+  #siteTitle .tcat{font-size:24px;line-height:1;letter-spacing:2px;white-space:nowrap;}
   .wrap{max-width:820px;margin:0 auto;padding:18px 16px 40px;}
   [hidden]{display:none!important;}
 
@@ -1117,7 +1120,7 @@ function clampMin(v){v=parseInt(v,10);if(isNaN(v)||v<1||v>600)return null;return
 /* ---------- rendering ---------- */
 function renderProfiles(){
   var cp=DB.profiles.filter(function(x){return x.id===DB.cur;})[0],tt=(cp?cp.name:'아이')+'의 하루';
-  var st=document.getElementById('siteTitle');if(st)st.textContent='🌤️ '+tt;document.title=tt;
+  var st=document.getElementById('siteTitle');if(st)st.innerHTML='<span class="tcat" aria-hidden="true">♧†</span><span>'+esc(tt)+'</span><span class="tcat" aria-hidden="true">£¢</span>';document.title=tt;
   document.getElementById('profiles').innerHTML=DB.profiles.map(function(p){
     return '<button class="chip'+(p.id===DB.cur?' on':'')+'" data-act="prof" data-id="'+p.id+'">'+'<span class="pico">'+profIco(p.emoji,22)+'</span> '+esc(p.name)+'</button>';
   }).join('');
