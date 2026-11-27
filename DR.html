@@ -984,6 +984,14 @@ function normalize(db){
     });
     db.sampleV=SAMPLE_V;
   }
+  if((+db.cleanV||0)<1){
+    var CUT='2026-11-13';
+    db.profiles.forEach(function(p){
+      db.routines[p.id].forEach(function(r){if(!r.from)r.from=CUT;});
+      var LG2=db.logs[p.id];Object.keys(LG2).forEach(function(k){if(k<CUT)delete LG2[k];});
+    });
+    db.cleanV=1;db.updated=Date.now();
+  }
   if(!db.profiles.some(function(p){return p.id===db.cur;}))db.cur=db.profiles[0].id;
   return db;
 }
