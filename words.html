@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단어 놀이터</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<script>(function(){var t=null;try{t=localStorage.getItem('skyWordsTheme');}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+<style>
+  :root{
+    --gx:16px;
+    color-scheme:light;
+    --bg:#eef8fb; --bg-grad:linear-gradient(160deg,#eaf7fb 0%,#e7fbf5 100%);
+    --card-bg:#ffffff; --card-bg-soft:#f4fbfd;
+    --sky:#3fb6e0; --sky-strong:#2a9fcb; --sky-light:#dbf2fb;
+    --mint:#3fd6bf; --mint-strong:#22b39d; --mint-light:#dcf9f2;
+    --text:#1f2d3a; --text-soft:#6b7f8c; --text-faint:#9db0bb;
+    --border:#e1eef2; --border-strong:#c9dfe6;
+    --shadow-sm:0 2px 8px rgba(31,64,80,.06); --shadow-md:0 8px 24px rgba(31,64,80,.10);
+    --radius-lg:22px;
+    --danger:#f0645f; --danger-light:#fde6e5; --warning:#f5a623; --warning-light:#fff3dc;
+    --font-main:'Jua',-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0e1620; --bg-grad:linear-gradient(160deg,#0d1620 0%,#0d1c1c 100%);
+    --card-bg:#161f2a; --card-bg-soft:#131b25;
+    --sky:#4fc3ec; --sky-strong:#6fd0f0; --sky-light:#16303a;
+    --mint:#3fe0c6; --mint-strong:#4fe8d0; --mint-light:#123028;
+    --text:#e8f1f5; --text-soft:#9fb3bf; --text-faint:#6d8390;
+    --border:#233240; --border-strong:#2e4250;
+    --shadow-sm:0 2px 8px rgba(0,0,0,.25); --shadow-md:0 8px 24px rgba(0,0,0,.35);
+    --danger:#ff6b66; --danger-light:#3a1f20; --warning:#ffb84d; --warning-light:#3a2c14;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:0 0 60px;font-family:var(--font-main);background:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;color:var(--text);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;}
+  h1,h2,h3{margin:0;font-weight:400;}
+  button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;}
+  .topbar{position:relative;background:var(--card-bg);border-bottom:1px solid var(--border);padding:14px var(--gx);display:flex;align-items:center;gap:10px;}
+  .topbar h1{font-size:24px;color:var(--sky-strong);flex:1;}
+  .iconbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border-strong);background:var(--card-bg-soft);color:var(--sky-strong);cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .iconbtn:hover{border-color:var(--sky);}
+  .wrap{max-width:820px;margin:0 auto;padding:16px var(--gx) 40px;}
+  .card{background:var(--card-bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:18px;margin-bottom:16px;border:1px solid var(--border);min-width:0;}
+  .card h2{font-size:20px;margin-bottom:6px;}
+  .sub,.muted{color:var(--text-soft);font-size:14px;margin:0 0 10px;}
+  .tabs{display:flex;gap:4px;background:var(--sky-light);border-radius:16px;padding:5px;margin-bottom:16px;overflow-x:auto;}
+  .tabs button{flex:1 0 auto;padding-left:12px!important;padding-right:12px!important;border:none;background:none;border-radius:12px;padding:9px 4px;cursor:pointer;color:var(--text-soft);white-space:nowrap;}
+  .tabs button.on{background:var(--card-bg);color:var(--text);box-shadow:var(--shadow-sm);}
+  .btn{border:none;border-radius:999px;padding:10px 18px;cursor:pointer;background:linear-gradient(135deg,var(--sky),var(--mint));color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.08);}
+  .btn.ghost{background:var(--card-bg-soft);color:var(--text);border:1px solid var(--border-strong);box-shadow:none;}
+  .btn.danger{background:var(--danger);}
+  .btn.sm{padding:6px 12px;font-size:14px;}
+  .btn:disabled{opacity:.5;cursor:default;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .txt{border:1px solid var(--border-strong);border-radius:12px;padding:8px 12px;background:var(--card-bg);min-width:0;}
+  .drop{display:flex;flex-direction:column;align-items:center;gap:8px;border:2px dashed var(--border-strong);border-radius:18px;padding:22px 12px;background:var(--card-bg-soft);text-align:center;cursor:pointer;}
+  .drop:hover{border-color:var(--sky);}
+  .preview{max-width:100%;max-height:260px;border-radius:14px;display:block;margin:10px auto 0;}
+  .bar{height:10px;border-radius:6px;background:var(--sky-light);overflow:hidden;margin:10px 0 4px;}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--mint));transition:width .2s;}
+  .cand{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 8px;align-items:center;margin:10px 0;}
+  .cand input[type=text]{width:100%;}
+  .cand input[type=checkbox]{width:20px;height:20px;accent-color:var(--mint-strong);}
+  .fc{perspective:900px;margin:6px 0 14px;}
+  .fci{position:relative;min-height:230px;transform-style:preserve-3d;transition:transform .45s;cursor:pointer;}
+  .fci.flip{transform:rotateY(180deg);}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;border:2px solid var(--border-strong);background:var(--card-bg-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;overflow:auto;}
+  .face.back{transform:rotateY(180deg);background:var(--mint-light);border-color:var(--mint);}
+  .big{font-size:40px;line-height:1.15;word-break:break-word;color:var(--sky-strong);}
+  .mean{font-size:28px;color:var(--text);word-break:break-word;}
+  .def{font-size:15px;color:var(--text-soft);}
+  .ex{font-size:15px;color:var(--text);background:var(--card-bg);border-radius:12px;padding:6px 10px;}
+  .ph{color:var(--text-soft);font-size:16px;}
+  .spk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);background:var(--card-bg);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--sky-strong);}
+  .spk:hover{border-color:var(--sky);}
+  .prog{text-align:center;color:var(--text-soft);margin-bottom:6px;}
+  .list .it{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+  .list .it:last-child{border-bottom:none;}
+  .list .wd{flex:1;min-width:0;}
+  .list .wd b{font-weight:400;font-size:18px;}
+  .list .wd span{display:block;color:var(--text-soft);font-size:14px;}
+  .chip{border:1px solid var(--border-strong);background:var(--card-bg-soft);color:var(--text);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  .chip.on{background:linear-gradient(135deg,var(--sky),var(--mint));color:#fff;border-color:transparent;}
+  .chip.emo{padding:5px 8px;}
+  .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;background:var(--mint-light);color:var(--mint-strong);margin-left:6px;}
+  .opt{display:block;width:100%;text-align:left;border:2px solid var(--border-strong);background:var(--card-bg);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;}
+  .opt.ok{border-color:var(--mint-strong);background:var(--mint-light);}
+  .opt.no{border-color:var(--danger);background:var(--danger-light);}
+  .paper{background:#fff;color:#111;border:1px solid var(--border-strong);border-radius:12px;padding:16px;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;overflow-x:auto;}
+  .paper h3{font-size:20px;text-align:center;margin:0 0 8px;color:#111;font-family:inherit;font-weight:700;}
+  .paper .meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:8px;flex-wrap:wrap;}
+  .paper table{width:100%;border-collapse:collapse;table-layout:fixed;}
+  .paper th,.paper td{border:1px solid #444;padding:4px 6px;font-size:13px;vertical-align:middle;word-break:break-word;color:#111;}
+  .paper th{background:#e8f4fa;font-weight:700;}
+  .paper td.no{width:46px;text-align:center;}
+  .paper td.wd{font-weight:700;font-size:15px;}
+  .paper tr{break-inside:avoid;page-break-inside:avoid;}
+  .paper td.blank{height:40px;}
+  .paper .brk{break-before:page;page-break-before:always;margin-top:18px;}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2d3a;color:#fff;border-radius:999px;padding:10px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;}
+  .toast.on{opacity:1;transform:translateX(-50%);}
+  select.txt{max-width:100%;}
+  @media print{
+    @page{size:A4;margin:12mm;}
+    html,body{background:#fff!important;}
+    .topbar,.tabs,.toast,.noprint{display:none!important;}
+    .wrap{max-width:none;padding:0;}
+    .paper{border:none;border-radius:0;padding:0;overflow:visible;}
+    .paper .brk{margin-top:0;}
+    .paper th{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+  @media (max-width:620px){.tabs button{padding-left:2px!important;padding-right:2px!important;font-size:14px;}.te{display:none;}:root{--gx:10px;}.big{font-size:34px;}.card{padding:14px 12px;}}
+</style>
+</head>
+<body>
+<div class="topbar"><h1>🐾 단어 놀이터</h1><button class="iconbtn" id="themeBtn" type="button" aria-label="다크 모드 전환"></button></div>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div id="view"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+var KEY='skyWords.v1',BKEY='skyWords.bak';
+/* 루틴 놀이터와 같은 아이콘 */
+var MI_K='#4a3a40';
+function mLum(f){var m=/^#([0-9a-f]{6})$/i.exec(f||'');if(!m)return 0;var h=m[1];return parseInt(h.slice(0,2),16)*.3+parseInt(h.slice(2,4),16)*.59+parseInt(h.slice(4,6),16)*.11;}
+function mSh(x,y,r){return '<path d="M'+(x-r*.62).toFixed(1)+' '+(y-r*.12).toFixed(1)+'Q'+(x-r*.6).toFixed(1)+' '+(y-r*.62).toFixed(1)+' '+(x-r*.16).toFixed(1)+' '+(y-r*.74).toFixed(1)+'" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".75"/>';}
+function mC(x,y,r,f){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+MI_K+'" stroke-width="1.8"/>'+(r>=9&&mLum(f)<238?mSh(x,y,r):'');}
+function mE(x,y,rx,ry,f,rot){var e='<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" stroke="'+MI_K+'" stroke-width="1.8"/>'+(rx>=9&&ry>=9&&mLum(f)<238?mSh(x,y,Math.min(rx,ry)):'');return rot?'<g transform="rotate('+rot+' '+x+' '+y+')">'+e+'</g>':e;}
+function mP(d,f){return '<path d="'+d+'" fill="'+f+'" stroke="'+MI_K+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';}
+function mL(d){return '<path d="'+d+'" fill="none" stroke="'+MI_K+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';}
+function mR(x,y,w,h,r,f){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'" stroke="'+MI_K+'" stroke-width="1.8"/>';}
+function mB(x,y){return '<path d="M'+(x-1.8)+' '+(y+1)+'l1.5-1.8M'+(x+0.4)+' '+(y+1)+'l1.5-1.8" stroke="#ff8fa8" stroke-width="1.4" stroke-linecap="round" fill="none"/>';}
+function mF(y,dx,nose){dx=(dx||7)*.74;return '<circle cx="'+(24-dx)+'" cy="'+y+'" r="1.7" fill="'+MI_K+'"/><circle cx="'+(24+dx)+'" cy="'+y+'" r="1.7" fill="'+MI_K+'"/>'+mB(24-dx-3.4,y+2.6)+mB(24+dx+3.4,y+2.6)+(nose||'')+'<path d="M21.4 '+(y+2.8)+'q1.3 2 2.6 0q1.3 2 2.6 0" fill="none" stroke="'+MI_K+'" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>';}
+function mNose(y,c){return '<ellipse cx="24" cy="'+y+'" rx="2.2" ry="1.6" fill="'+(c||MI_K)+'"/>';}
+var MICO=[
+['고양이',function(){return mP('M8 24L9 7L21 13Z','#ffd9a0')+mP('M40 24L39 7L27 13Z','#ffd9a0')+mE(24,28,17,14,'#ffe7c2')+mF(26);}],
+['강아지',function(){return mE(9,22,6,10,'#c98f5a',14)+mE(39,22,6,10,'#c98f5a',-14)+mE(24,27,15,14,'#f7dfb8')+mF(25);}],
+['토끼',function(){return mE(16,11,4.6,10,'#fff',-8)+mE(32,11,4.6,10,'#fff',8)+mC(24,30,14.5,'#fff')+mF(29);}],
+['곰',function(){return mC(10,13,5.5,'#c48a5a')+mC(38,13,5.5,'#c48a5a')+mC(24,27,16,'#d9a171')+mF(26,8);}],
+['판다',function(){return mC(10,13,5.8,MI_K)+mC(38,13,5.8,MI_K)+mC(24,27,16,'#fff')+mF(26,8);}],
+['여우',function(){return mP('M7 5L19 15L8 25Z','#ff9f5a')+mP('M41 5L29 15L40 25Z','#ff9f5a')+mE(24,29,17,13.5,'#ff9f5a')+mF(27);}],
+['펭귄',function(){return mE(16,43,4.5,2.4,'#ffb347')+mE(32,43,4.5,2.4,'#ffb347')+mE(24,26,16,17,'#3d4a5c')+mE(24,28,12,11.5,'#fff')+mF(25,6);}],
+['병아리',function(){return mL('M24 11q-3-4-6-3M24 11q1-5 5-5')+mC(24,28,16,'#ffe066')+mF(27);}],
+['개구리',function(){return mC(13,14,6.5,'#6fd27c')+mC(35,14,6.5,'#6fd27c')+mE(24,29,18,13.5,'#6fd27c')+mF(28);}],
+['돼지',function(){return mP('M9 10L20 13L11 21Z','#ffb3c1')+mP('M39 10L28 13L37 21Z','#ffb3c1')+mE(24,28,17,14.5,'#ffc4d0')+mF(27);}],
+['쥐',function(){return mC(11,13,7,'#d9dde3')+mC(37,13,7,'#d9dde3')+mE(24,29,15,13.5,'#e8ebef')+mF(28);}],
+['코알라',function(){return mC(9,17,8,'#b8c0cc')+mC(39,17,8,'#b8c0cc')+mE(24,28,15.5,14.5,'#b8c0cc')+mF(27);}],
+['햄스터',function(){return mC(10,15,4.5,'#ffd9a8')+mC(38,15,4.5,'#ffd9a8')+mE(24,29,18,14,'#ffe7c4')+mF(28);}],
+['부엉이',function(){return mP('M9 12L16 18L8 22Z','#b98a5e')+mP('M39 12L32 18L40 22Z','#b98a5e')+mE(24,27,16,17,'#c9a074')+mF(26);}],
+['고래',function(){return mP('M36 24Q45 17 44 9Q40 19 34 22Z','#79b8ff')+mE(22,27,18,13.5,'#79b8ff')+mL('M16 14Q16 8 12 6M16 14Q18 8 22 6')+mF(26,6);}],
+['문어',function(){return mP('M9 28Q4 40 12 43Q16 37 16 30Z','#c79bff')+mP('M39 28Q44 40 36 43Q32 37 32 30Z','#c79bff')+mP('M17 31Q17 44 24 44Q31 44 31 31Z','#c79bff')+mE(24,20,14.5,13.5,'#c79bff')+mF(20);}],
+['거북이',function(){return mE(10,38,5.5,4.5,'#a9e5b0')+mE(38,38,5.5,4.5,'#a9e5b0')+mP('M5 31Q5 7 24 7Q43 7 43 31Z','#5fc276')+mP('M16 14L32 14L35 22L24 27L13 22Z','#8fe19a')+mL('M24 7V14M13 22L7 20M35 22L41 20M24 27V31')+mR(5,29,38,5,2.5,'#3f9a58')+mC(24,37,9,'#a9e5b0')+mF(38,6.5);}],
+['양',function(){return mC(10,26,7,'#fff')+mC(38,26,7,'#fff')+mC(14,15,8,'#fff')+mC(34,15,8,'#fff')+mC(24,12,8,'#fff')+mE(24,30,11,11.5,'#ffe0c2')+mF(29,5.5);}],
+['소',function(){return mP('M12 15Q10 8 6 8Q8 14 10 17Z','#f3e2c2')+mP('M36 15Q38 8 42 8Q40 14 38 17Z','#f3e2c2')+mE(7,22,6,3.6,'#fff',-20)+mE(41,22,6,3.6,'#fff',20)+mE(24,26,15.5,14,'#fff')+mE(32,19,5,4,'#7a6a63',20)+mF(25);}],
+['공룡',function(){return mP('M13 15l3-8 3.5 7zM21 11.5l3-8 3.5 8zM29 14l3.5-7 3 8z','#ffd23f')+mC(24,28,16,'#7bdc8a')+mF(27);}],
+['물고기',function(){return mP('M34 25L45 14V36Z','#5fc8ff')+mE(22,25,17,13.5,'#5fc8ff')+mF(24,6);}],
+['유니콘',function(){return mP('M24 3L20.4 16h7.2z','#ffd84d')+mP('M12 14L19 18L11 22Z','#fff')+mP('M36 14L29 18L37 22Z','#fff')+mE(24,30,15.5,13,'#fff')+mF(28);}],
+['유령',function(){return mP('M9 41V22Q9 7 24 7Q39 7 39 22V41L33.5 37 28.5 41 24 37 19.5 41 14.5 37Z','#fff')+mF(23,7);}],
+['로봇',function(){return mL('M24 11V6')+mC(24,5,2.2,'#ff7a95')+mR(8,11,32,28,9,'#cfd8e3')+mR(12,16,24,19,6,'#fff')+mF(23,6);}],
+['딸기',function(){return mP('M24 43Q7 35 8 22Q9 14 24 15Q39 14 40 22Q41 35 24 43Z','#ff6b81')+mP('M15 16L24 9L33 16L24 19Z','#5fcf72')+mF(26);}],
+['사과',function(){return mP('M24 14Q12 8 8 20Q6 36 18 42Q22 44 24 42Q26 44 30 42Q42 36 40 20Q36 8 24 14Z','#ff7a7a')+mP('M26 9Q32 4 38 7Q34 13 26 9Z','#5fcf72')+mF(27);}],
+['레몬',function(){return mP('M3 26Q9 18 16 14Q26 8 36 16Q44 22 45 24Q38 30 30 36Q18 42 10 34Q5 30 3 26Z','#ffe45c')+mF(26,6.5);}],
+['수박',function(){return mP('M5 18H43Q43 40 24 42Q5 40 5 18Z','#6fd27c')+mP('M8 18H40Q40 36 24 38Q8 36 8 18Z','#ff6b81')+mF(24,6);}],
+['복숭아',function(){return mP('M24 12Q10 10 8 24Q8 40 24 42Q40 40 40 24Q38 10 24 12Z','#ffb89a')+mP('M24 12Q30 4 38 8Q34 15 24 12Z','#5fcf72')+mF(27,8);}],
+['케이크',function(){return mR(6,22,36,18,5,'#fff0d9')+mP('M6 24Q8 15 24 15Q40 15 42 24Q38 28 34 24Q30 28 24 24Q18 28 14 24Q10 28 6 24Z','#ffc2d9')+mC(24,12,4.5,'#ff6b81')+mF(31,7);}],
+['아이스크림',function(){return mP('M14 26L24 45L34 26Z','#f5c27a')+mC(24,19,12,'#ffc2d9')+mF(18,6);}],
+['피자',function(){return mP('M5 13Q24 4 43 13L24 44Z','#ffd36b')+mP('M5 13Q24 4 43 13Q43 17 41 17Q24 9 7 17Q5 17 5 13Z','#e0a96d')+mF(21,6);}],
+['주먹밥',function(){return mP('M24 6Q40 28 40 36Q40 43 24 43Q8 43 8 36Q8 28 24 6Z','#fff')+mF(27,6);}],
+['계란',function(){return mP('M7 26Q5 11 20 11Q27 5 36 11Q45 18 41 31Q38 43 22 41Q9 41 7 26Z','#fff')+mC(24,26,9.5,'#ffc933')+mF(24,4.2);}],
+['쿠키',function(){return mC(24,24,17,'#e0aa6b')+mF(23,6.5);}],
+['커피',function(){return mP('M36 20H40Q44 20 44 25Q44 30 36 31','none')+mP('M8 16H36V30Q36 42 22 42Q8 42 8 30Z','#fff')+mP('M8 16H36V20Q22 24 8 20Z','#c98f5a')+mF(30,6);}],
+['별',function(){return mP('M24 4L29.5 17.5L44 18.6L33 28L36.6 42L24 34.4L11.4 42L15 28L4 18.6L18.5 17.5Z','#ffd84d')+mF(24,6);}],
+['하트',function(){return mP('M24 42Q5 29 5 17Q5 7 15 7Q21 7 24 13Q27 7 33 7Q43 7 43 17Q43 29 24 42Z','#ff7a95')+mF(21,7);}],
+['해',function(){return mL('M24 3V8M24 40V45M3 24H8M40 24H45M9 9l3.6 3.6M35.4 35.4L39 39M39 9l-3.6 3.6M12.6 35.4L9 39')+mC(24,24,13,'#ffcf4a')+mF(23,5.5);}],
+['구름',function(){return mP('M13 37Q4 37 5 28Q6 21 14 22Q14 12 25 12Q35 12 37 22Q45 22 44 30Q43 37 36 37Z','#eaf6ff')+mF(26,7);}],
+['풍선',function(){return mL('M24 36Q20 41 25 45')+mP('M22 35L26 35L24 38Z','#ff5a7a')+mE(24,20,13.5,15.5,'#ff7a95')+mF(19,7);}],
+['선물',function(){return mP('M24 17Q14 6 14 12Q14 17 24 17Q34 17 34 12Q34 6 24 17Z','#ffe066')+mR(8,16,32,26,5,'#ff9fb5')+mF(28,7);}],
+['종',function(){return mC(24,8,3,'#ffd84d')+mP('M9 34Q12 30 12 22Q12 11 24 11Q36 11 36 22Q36 30 39 34Z','#ffd84d')+mC(24,38,3.4,'#e0a817')+mF(22,6);}],
+['시계',function(){return mC(10,10,5.5,'#ff7a95')+mC(38,10,5.5,'#ff7a95')+mC(24,26,16.5,'#fff')+mF(25,7);}],
+['로켓',function(){return mP('M14 24L6 34L14 32Z','#ff7a95')+mP('M34 24L42 34L34 32Z','#ff7a95')+mP('M19 33Q24 47 29 33Z','#ffb347')+mP('M24 3Q38 14 34 32H14Q10 14 24 3Z','#fff')+mF(21,5);}],
+['책',function(){return mR(11,8,31,37,3,'#fff')+mR(8,4,31,37,4,'#7bb8ff')+mP('M8 8Q8 4 12 4H16V41H12Q8 41 8 37Z','#4f8fe0')+mR(20,9,15,7,2,'#fff')+mF(29,5.5);}],
+['왕관',function(){return mP('M6 36L8 13L17 23L24 9L31 23L40 13L42 36Z','#ffd84d')+mF(28,6.5);}],
+['트로피',function(){return mL('M14 11Q4 11 6 18Q8 24 15 24M34 11Q44 11 42 18Q40 24 33 24')+mP('M13 7H35V20Q35 31 24 31Q13 31 13 20Z','#ffd84d')+mR(21,31,6,7,1,'#e0a817')+mR(14,38,20,5,2,'#ffd84d')+mF(15,5);}],
+['우산',function(){return mL('M24 22V38Q24 43 19 42')+mP('M5 25Q5 7 24 7Q43 7 43 25Q38 21 33.5 25Q29 21 24 25Q19 21 14.5 25Q10 21 5 25Z','#7bb8ff')+mF(14,7);}],
+['전구',function(){return mP('M17 32Q8 26 8 18Q8 6 24 6Q40 6 40 18Q40 26 31 32Z','#ffe27a')+mR(17,32,14,9,3,'#cfd8e3')+mF(18,6);}],
+['눈사람',function(){return mC(24,36,11.5,'#fff')+mC(24,17,10.5,'#fff')+mF(16,4.6);}],
+['가방',function(){return mP('M16 12Q16 4 24 4Q32 4 32 12','none')+mR(8,10,32,32,10,'#ff9f5a')+mF(20,6.5);}]
+];
+var MICO_EV=[
+['시험',function(){return mR(9,5,30,38,4,'#fff')+'<text x="24" y="17" font-size="8.5" font-weight="700" text-anchor="middle" fill="#ff5a6a" font-family="sans-serif">100</text>'+mF(28,7);}],
+['생일',function(){return mR(22,12,4,10,1,'#6fc8ff')+mP('M24 4Q28 9 24 12Q20 9 24 4Z','#ffb347')+mR(7,22,34,19,5,'#fff0d9')+mP('M7 24Q9 19 24 19Q39 19 41 24Q37 28 33 24Q29 28 24 24Q19 28 15 24Q11 28 7 24Z','#ffc2d9')+mF(33,7);}],
+['영화',function(){return mP('M5 10L40 5L42 16L7 19Z','#fff')+mP('M12 9L17 8.4L14 18L9 18.6Z M23 7.6L28 7L25 16.6L20 17.2Z M34 6L39 5.4L36 15L31 15.6Z','#4a5568')+mR(6,19,36,23,4,'#cfd8e3')+mF(30,7);}],
+['팝콘',function(){return mC(14,17,6,'#fff6d6')+mC(24,13,7,'#fff6d6')+mC(34,17,6,'#fff6d6')+mC(20,22,6,'#fff6d6')+mC(29,22,6,'#fff6d6')+mP('M9 22H39L35 43H13Z','#ff6b81')+mF(31,6);}],
+['여행',function(){return mL('M18 14V10Q18 8 20 8H28Q30 8 30 10V14')+mR(7,14,34,27,7,'#4aa8ff')+mF(27,7);}],
+['병원',function(){return mR(7,13,34,28,7,'#fff')+mR(22.5,16,3,10,1,'#ff5a6a')+mR(19,19.5,10,3,1,'#ff5a6a')+mF(33,7);}],
+['운동',function(){return mC(24,25,16.5,'#fff')+mP('M24 9l4.7 3.4-1.8 5.5h-5.8l-1.8-5.5z','#4a3a40')+mP('M8.8 21.5l4.2-1.2 2.2 4.1-3.2 3.8-4.2-2z','#4a3a40')+mP('M39.2 21.5l-4.2-1.2-2.2 4.1 3.2 3.8 4.2-2z','#4a3a40')+mP('M18.8 38.6l3.2-2.4h4l3.2 2.4-1.6 3.6h-7.2z','#4a3a40')+mL('M19.4 15L14.5 20M28.6 15L33.5 20')+mF(27,7);}],
+['졸업',function(){return mC(24,32,13.5,'#ffe7c2')+mP('M3 17L24 8L45 17L24 26Z','#3d4a5c')+mL('M40 19.5V30')+mC(40,31.5,1.8,'#ffd84d')+mF(33,6);}],
+['캠핑',function(){return mP('M3 42L24 8L45 42Z','#ff9f5a')+mF(32,5.5);}],
+['파티',function(){return mP('M24 5L9 41H39Z','#c8b6ff')+mC(24,5,3.4,'#ffd84d')+mF(30,5.5);}],
+['콘서트',function(){return mP('M20 25L28 25L26 44H22Z','#ff7a95')+mC(24,16,11,'#cfd8e3')+mF(15,4.2);}],
+['쇼핑',function(){return mL('M17 16Q17 6 24 6Q31 6 31 16')+mP('M9 16H39L41 42H7Z','#ff9db0')+mF(28,7);}],
+['식사',function(){return mE(6.5,13,3.4,5.2,'#cfd8e3')+mR(5.3,17,2.4,24,1.2,'#cfd8e3')+mP('M35.5 5V14Q35.5 17.5 38.5 17.5Q41.5 17.5 41.5 14V5','none')+mR(37.3,16,2.4,25,1.2,'#cfd8e3')+mC(22,26,13,'#fff')+mF(25,5.5);}],
+['치과',function(){return mP('M10 14Q10 6 18 8Q24 10 30 8Q38 6 38 14Q38 26 34 40Q32 44 29 38Q27 32 24 32Q21 32 19 38Q16 44 14 40Q10 26 10 14Z','#fff')+mF(19,7);}],
+['크리스마스',function(){return mR(21,38,6,6,1,'#a8683b')+mP('M24 8L38 24H10Z','#5fcf72')+mP('M24 16L42 36H6Z','#4fbf6a')+mP('M24 3l1.8 3.6 4 .6-2.9 2.8.7 4L24 12.100l-3.600 1.900.7-4-2.900-2.800 4-.6z','#ffd84d')+mF(30,6.5);}],
+['메달',function(){return mP('M14 4L22 20H26L34 4H28L24 12L20 4Z','#ff7a95')+mC(24,31,12.5,'#ffd84d')+mF(30,5);}],
+['기차',function(){return mC(16,42,3.4,'#6b7689')+mC(32,42,3.4,'#6b7689')+mR(8,8,32,32,9,'#ff9f5a')+mR(12,12,24,10,3,'#cfeaff')+mF(30,6.5);}],
+['숙제',function(){return mR(9,6,30,37,4,'#ffe27a')+mR(14,3,4,7,2,'#c9a74a')+mR(22,3,4,7,2,'#c9a74a')+mR(30,3,4,7,2,'#c9a74a')+mF(27,7);}],
+['피아노',function(){return mR(5,12,38,29,4,'#fff')+mR(11,12,5,12,1,'#4a5568')+mR(21.5,12,5,12,1,'#4a5568')+mR(32,12,5,12,1,'#4a5568')+mF(32,8);}],
+['그림',function(){return mE(24,26,19.5,15.5,'#ffd9a8')+mC(15,18,2.6,'#ff7a95')+mC(24,15.5,2.6,'#4aa8ff')+mC(33,18,2.6,'#6fd27c')+mF(27,7);}],
+['게임',function(){return mP('M9 15Q4 17 4 30Q4 40 10 40Q16 40 19 34H29Q32 40 38 40Q44 40 44 30Q44 17 39 15Q32 12 24 12.5Q16 12 9 15Z','#c8b6ff')+mR(9.5,17,3,9,1,'#fff')+mR(6.5,20,9,3,1,'#fff')+mC(36,19.5,2.1,'#ff7a95')+mC(40,23.5,2.1,'#4aa8ff')+mF(25,6.5);}]
+];
+MICO_EV.forEach(function(m){MICO.push(m);});
+MICO.push(['첼로',function(){return mR(22,2,4,15,1.5,'#8a5a36')+mC(24,2.5,2.6,'#8a5a36')+mP('M24 14Q33 14 33 22Q33 26 30 28Q37 31 37 38Q37 45 24 45Q11 45 11 38Q11 31 18 28Q15 26 15 22Q15 14 24 14Z','#e39a4f')+mL('M21 20q-2 2 0 4M27 20q2 2 0 4')+mF(37,6.5);}]);
+MICO.push(['버스',function(){return mR(9,39,8,6,2,'#6b7689')+mR(31,39,8,6,2,'#6b7689')+mR(6,7,36,34,9,'#ffd84d')+mR(10,11,28,12,3,'#cfeaff')+mC(11.5,35,2.2,'#fff')+mC(36.5,35,2.2,'#fff')+mF(31,6.5);}]);
+MICO.push(['비행기',function(){return mP('M6 22L3 9H10L16 20Z','#ff7a95')+mP('M22 29L13 42H22L33 29Z','#7bb8ff')+mE(24,25,20,10.5,'#fff')+mP('M16 17L22 8H28L26 18Z','#7bb8ff')+mF(26,6);}]);
+
+var FOODX={};
+function pushFood(n,f){FOODX[MICO.length]=1;MICO.push([n,f]);}
+function mDot(x,y,r,f){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>';}
+pushFood('햄버거',function(){return mR(7,33,34,9,4.5,'#f0b45c')+mR(5,25,38,8,4,'#8a5a36')+mP('M5 24H43Q43 28 40 28Q37 24 34 28Q31 24 28 28Q25 24 22 28Q19 24 16 28Q13 24 10 28Q5 28 5 24Z','#7bd88a')+mP('M6 24Q6 6 24 6Q42 6 42 24Z','#f0b45c')+mF(16,6.5)+mDot(14,11,1,'#fff6d8')+mDot(34,11,1,'#fff6d8');});
+pushFood('도넛',function(){return mC(24,25,18,'#f3b87a')+mP('M7 22Q8 8 24 8Q40 8 41 22Q38 18 34 22Q30 17 26 22Q22 17 18 22Q14 17 11 22Q9 20 7 22Z','#ff9fc0')+mC(24,14,3.6,'#fff')+mL('M13 15l2 -1.5M33 13l2 1.5M17 11l-1 2.4')+mF(29,7);});
+pushFood('바나나',function(){return mP('M9 11Q9 5 16 8Q40 15 41 32Q41 41 33 42Q17 41 9 22Z','#ffe066')+mE(12,8,3.4,2.6,'#8a5a36',-35)+mF(27,5);});
+pushFood('포도',function(){return mC(12,23,6.5,'#a67be8')+mC(36,23,6.5,'#a67be8')+mC(24,15,7,'#a67be8')+mC(24,30,13,'#9b6ae0')+mP('M24 9Q24 4 28 2Q34 2 34 6Q28 6 24 9Z','#5fcf72')+mF(31,6);});
+pushFood('당근',function(){return mP('M21 11Q17 3 21 2Q24 4 24 11Z','#5fcf72')+mP('M27 11Q31 3 27 2Q24 4 24 11Z','#5fcf72')+mP('M10 14Q24 6 38 14Q36 31 24 45Q12 31 10 14Z','#ff9a3c')+mF(23,6);});
+pushFood('토마토',function(){return mC(24,28,16,'#ff6b6b')+mP('M13 15L20 17L24 10L28 17L35 15L29 21L24 18L19 21Z','#5fcf72')+mF(30,7);});
+pushFood('치즈',function(){return mP('M5 17L43 10V36Q43 41 38 41H10Q5 41 5 36Z','#ffd84d')+mC(12,33,3.2,'#f3b82a')+mC(37,35,2.6,'#f3b82a')+mC(36,19,2.6,'#f3b82a')+mF(27,6.5);});
+pushFood('식빵',function(){return mP('M9 21Q4 21 4 14Q4 6 14 6H34Q44 6 44 14Q44 21 39 21V40Q39 43 36 43H12Q9 43 9 40Z','#f6d9a0')+mF(28,6.5);});
+pushFood('라면',function(){return mP('M8 23Q10 9 16 23Q19 9 25 23Q28 9 34 23Q37 11 40 23Z','#ffe9a8')+mP('M5 22H43Q43 43 24 43Q5 43 5 22Z','#ff7a95')+mF(32,6.5);});
+pushFood('계란초밥',function(){return mR(8,24,32,19,8,'#fff')+mP('M4 27Q4 11 24 11Q44 11 44 27Q24 22 4 27Z','#ffd84d')+mP('M19.5 12.4Q24 11 28.5 12.4L29 25Q24 23.6 19 25Z','#3a4a42')+mF(34,6);});
+pushFood('김밥',function(){return mC(24,24,18,'#3a4a42')+mC(24,24,13.5,'#fff')+mDot(24,15,2.2,'#ff9a3c')+mDot(17,19,1.8,'#ffd84d')+mDot(31,19,1.8,'#7bd88a')+mF(27,6);});
+pushFood('우유',function(){return mR(11,14,26,29,3,'#fff')+mP('M11 14L18 6H30L37 14Z','#cfeaff')+mR(11,20,26,7,0,'#7bb8ff')+mF(35,6);});
+pushFood('사탕',function(){return mP('M3 13L13 24L3 35Z','#ff7a95')+mP('M45 13L35 24L45 35Z','#ff7a95')+mC(24,24,13.5,'#ffa8c8')+mF(25,5.5);});
+pushFood('체리',function(){return mL('M24 18Q25 9 34 5')+mP('M34 5Q41 2 43 9Q36 11 34 5Z','#5fcf72')+mC(24,32,14,'#ff4d6a')+mF(33,6.5);});
+pushFood('감자튀김',function(){return mR(10,6,6,20,2,'#ffd84d')+mR(17,3,6,22,2,'#ffe27a')+mR(24,5,6,20,2,'#ffd84d')+mR(31,8,6,17,2,'#ffe27a')+mP('M8 23H40L37 43Q37 44 35 44H13Q11 44 11 43Z','#ff6b6b')+mF(33,6);});
+pushFood('옥수수',function(){return mP('M24 4Q38 10 38 28Q38 42 24 44Q10 42 10 28Q10 10 24 4Z','#ffd84d')+mP('M24 44Q7 45 5 22Q13 35 24 36Z','#7bd88a')+mP('M24 44Q41 45 43 22Q35 35 24 36Z','#7bd88a')+mF(21,5.5);});
+MICO.push(['그림그리기',function(){return mP('M24 5Q44 5 44 22Q44 31 36 31Q30 31 31 37Q32 43 24 43Q5 43 5 24Q5 5 24 5Z','#f6d9a0')+mC(33,37,3.2,'#fff')+mC(13,15,3.4,'#ff6b81')+mC(23,10,3.4,'#ffd84d')+mC(34,13,3.4,'#5aa9ff')+mF(27,6);}]);
+MICO.push(['붓',function(){return '<g transform="rotate(28 24 24)">'+mP('M17 5Q24 0 31 5L28.5 26H19.5Z','#ffb86b')+mP('M19.5 25H28.5L27.5 32H20.5Z','#cfd8e3')+mP('M20.5 32H27.5Q30.5 40 24 47Q17.5 40 20.5 32Z','#f6d9a0')+'<path d="M22.1 41.2Q24 39.8 25.9 41.2Q25.4 44 24 47Q22.6 44 22.1 41.2Z" fill="#ff6b81"/>'+mF(14,3.2)+'</g>';}]);
+MICO.push(['색연필',function(){return mP('M14 38H34L24 46Z','#f6d9a0')+mP('M21.6 42.8H26.4L24 46Z','#5aa9ff')+mR(14,9,20,29,3,'#5aa9ff')+mR(14,3,20,9,3.5,'#ffd84d')+mF(24,5.5);}]);
+MICO.push(['선물상자',function(){return mR(8,25,32,18,4,'#ff9fb5')+mP('M24 15Q10 1 10 9Q10 16 24 15Z','#ffe066')+mP('M24 15Q38 1 38 9Q38 16 24 15Z','#ffe066')+mR(5,16,38,10,3.5,'#ff7a95')+mR(20.5,16,7,10,0,'#ffe066')+mC(24,14,3,'#ffd23d')+mF(35,6.5);}]);
+MICO.push(['교회',function(){return mR(6,27,36,17,3,'#fff4dc')+mR(15,17,18,12,2,'#fff4dc')+mP('M24 6L35 18H13Z','#e0566b')+mP('M22.5 0.8H25.5V3H28V6H25.5V8.6H22.5V6H20V3H22.5Z','#ffd84d')+mF(32,7)+mP('M21 44V39.5Q24 36.5 27 39.5V44Z','#a06a3f');}]);
+MICO.push(['박물관',function(){return mR(3,40,42,5,2,'#cfd8e3')+mR(8,19,32,21,2,'#fff4dc')+mR(10,19,4,21,1.5,'#e8d9b5')+mR(34,19,4,21,1.5,'#e8d9b5')+mR(5,15,38,5,1.5,'#e8d9b5')+mP('M24 3L44 15H4Z','#f1c27d')+mC(24,11,2.4,'#fff4dc')+mF(30,7);}]);
+MICO.push(['오케스트라',function(){return '<path d="M41 27L45.4 6.5" stroke="#4a3a40" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M41 27L45.4 6.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/>'+mP('M6 46Q6 31 22 31Q38 31 38 46Z','#3a4a5c')+mP('M20 32L24 42L28 32Z','#fff')+mP('M24 35L18.5 32.5V38Z','#e0566b')+mP('M24 35L29.5 32.5V38Z','#e0566b')+mC(24,19,13,'#ffe0c2')+mP('M10.6 20Q8 3.6 24 3.6Q40 3.6 37.4 20Q35.6 12.6 28.4 11.6Q22 15.6 14.4 12Q11.8 14.6 10.6 20Z','#7a5444')+mF(22,7)+'<path d="M40.4 24L41.6 31" stroke="#4a3a40" stroke-width="5.4" stroke-linecap="round" fill="none"/><path d="M40.4 24L41.6 31" stroke="#e0aa6b" stroke-width="3" stroke-linecap="round" fill="none"/>'+mC(40.6,34.2,3.5,'#ffe0c2');}]);
+var PROPX={};MICO.forEach(function(m,i){if(m[0]==='붓'||m[0]==='색연필'||m[0]==='선물상자')PROPX[i]=1;});
+MICO.forEach(function(m,i){if(m[0]==='팝콘')FOODX[i]=1;});
+var HIDX={};MICO.forEach(function(m,i){if(m[0]==='그림'||m[0]==='선물')HIDX[i]=1;});
+MICO.push(['과학',function(){return mP('M19 5H29V17L41 40Q42.5 44.5 38 44.5H10Q5.5 44.5 7 40L19 17Z','#eaf7ff')+mP('M13.4 29H34.6L41 40Q42.5 44.5 38 44.5H10Q5.5 44.5 7 40Z','#7ee0c0')+mR(16.5,3,15,4.5,2,'#cfd8e3')+mC(25,22,2.3,'#fff')+mC(22,12,1.7,'#fff')+mF(37,5.5);}]);
+function icoCat(i){return HIDX[i]?'숨김':FOODX[i]?'음식':PROPX[i]?'소품':i>=52?'이벤트':i>=36?'소품':i>=24?'음식':'동물';}
+function memoIco(i,sz){var m=MICO[i];if(!m)return '';return '<svg class="mico" width="'+(sz||20)+'" height="'+(sz||20)+'" viewBox="0 0 48 48" aria-hidden="true">'+m[1]()+'</svg>';}
+var SVG={
+  spk:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  cam:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--sky-strong)"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/></svg>',
+  moon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  sun:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>'
+};
+function uid(){return Math.random().toString(36).slice(2,9);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(id){return document.getElementById(id);}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on');},2400);}
+
+/* ---------- 저장 ---------- */
+function blank(){var id=uid();return {v:1,cur:id,pid:'p1',del:{},profiles:[{id:'p1',name:'아이 1',ico:'m:0'}],sets:[{id:id,name:'내 단어장',pid:'p1',words:[]}]};}
+function valid(o){return o&&Array.isArray(o.sets)&&o.sets.length>0&&o.sets.every(function(s){return s&&typeof s.id==='string'&&Array.isArray(s.words);});}
+function load(){var raw=null;try{raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(valid(o)){if(!o.sets.some(function(s){return s.id===o.cur;}))o.cur=o.sets[0].id;return norm(o);}}}catch(e){}
+  if(raw){try{localStorage.setItem('skyWords.broken',raw);}catch(e2){}}
+  return blank();}
+var DB=load();
+function cnt(o){return o.sets.reduce(function(n,s){return n+s.words.length;},0);}
+function snap(){try{var c=cnt(DB);if(!c)return;var s=JSON.stringify(DB),a=[];try{a=JSON.parse(localStorage.getItem(BKEY))||[];}catch(e){}
+  var last=a[0];if(last&&(last.db===s||Date.now()-last.t<20000||c<last.c*0.5))return;
+  a.unshift({t:Date.now(),c:c,db:s});a=a.slice(0,8);
+  while(a.length){try{localStorage.setItem(BKEY,JSON.stringify(a));return;}catch(e){a.pop();}}}catch(e){}}
+function saveLocal(){snap();try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('저장 공간이 부족해요');}}
+function save(){saveLocal();syQueue();}
+function fbArr(x){return Array.isArray(x)?x.filter(function(v){return v!=null;}):(x&&typeof x==='object'?Object.keys(x).map(function(k){return x[k];}):[]);}
+function norm(o){
+  var pf=fbArr(o.profiles).filter(function(p){return p&&typeof p.id==='string';}).map(function(p){return {id:p.id,name:String(p.name||'아이'),ico:/^m:\d+$/.test(p.ico||'')?p.ico:'m:0',nu:p.nu||0};});
+  if(!pf.length)pf=[{id:'p1',name:'아이 1',ico:'m:0',nu:0}];
+  var sets=fbArr(o.sets).filter(function(s){return s&&typeof s.id==='string';}).map(function(s){s.words=fbArr(s.words).filter(function(w){return w&&typeof w.id==='string';});if(!s.pid||!pf.some(function(p){return p.id===s.pid;}))s.pid=pf[0].id;return s;});
+  var r={v:1,cur:o.cur,pid:pf.some(function(p){return p.id===o.pid;})?o.pid:pf[0].id,profiles:pf,sets:sets,del:(o.del&&typeof o.del==='object')?o.del:{}};
+  pf.forEach(function(p){if(!r.sets.some(function(s){return s.pid===p.id;})){r.sets.push({id:uid(),name:'내 단어장',pid:p.id,words:[]});}});
+  if(!r.sets.some(function(s){return s.id===r.cur&&s.pid===r.pid;})){var f=r.sets.filter(function(s){return s.pid===r.pid;})[0];r.cur=f?f.id:r.sets[0].id;}
+  return r;}
+function merge(a,b){
+  var del={},sets={},order=[],prof={},porder=[];
+  [a.del,b.del].forEach(function(d){Object.keys(d||{}).forEach(function(k){del[k]=Math.max(del[k]||0,+d[k]||0);});});
+  [a,b].forEach(function(db){fbArr(db.profiles).forEach(function(p){if(!p||!p.id||del['p:'+p.id])return;var m=prof[p.id];if(!m){prof[p.id]={id:p.id,name:p.name,ico:p.ico,nu:p.nu||0};porder.push(p.id);}else if((p.nu||0)>m.nu){m.name=p.name;m.ico=p.ico;m.nu=p.nu||0;}});});
+  [a,b].forEach(function(db){fbArr(db.sets).forEach(function(st){
+    if(!st||!st.id||del['s:'+st.id])return;
+    var m=sets[st.id];if(!m){m=sets[st.id]={id:st.id,name:st.name,pid:st.pid,date:st.date||'',nu:st.nu||0,words:{},wo:[]};order.push(st.id);}
+    else if((st.nu||0)>m.nu){m.name=st.name;m.date=st.date||'';m.nu=st.nu||0;}
+    fbArr(st.words).forEach(function(w){if(!w||!w.id||del['w:'+w.id])return;var x=m.words[w.id];if(!x){m.wo.push(w.id);m.words[w.id]=w;}else if((w.u||0)>(x.u||0))m.words[w.id]=w;});});});
+  var out={v:1,cur:a.cur,pid:a.pid,del:del,profiles:porder.map(function(id){var p=prof[id],r={id:id,name:p.name,ico:p.ico};if(p.nu)r.nu=p.nu;return r;}),sets:order.map(function(id){var m=sets[id],r={id:id,name:m.name,pid:m.pid,words:m.wo.map(function(i){return m.words[i];})};if(m.date)r.date=m.date;if(m.nu)r.nu=m.nu;return r;})};
+  return norm(out);
+}
+function core(o){return JSON.stringify({p:o.profiles,s:o.sets,d:o.del});}
+/* ---------- 함께 보기 (Firebase Realtime Database REST) ---------- */
+var SKEY='skyWords.sync',FB='https://flysso-default-rtdb.asia-southeast1.firebasedatabase.app';
+var SY=(function(){try{var o=JSON.parse(localStorage.getItem(SKEY));return o&&typeof o==='object'?o:{};}catch(e){return {};}})();
+function sySave(){try{localStorage.setItem(SKEY,JSON.stringify(SY));}catch(e){}}
+function syOk(){return SY.on&&/^[A-Za-z0-9]{12,48}$/.test(SY.code||'');}
+function syUrl(){return FB+'/sync/'+SY.code+'w.json';}
+function syTime(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
+function syStat(t,bad){SY.msg=t;SY.bad=!!bad;sySave();var e=$('syStat');if(e){e.textContent=t;e.style.color=bad?'var(--danger)':'';}}
+function syErr(e){var m=String(e&&e.message||'');
+  if(/http 40[13]/.test(m))return '권한이 없어요. Firebase 규칙이 막고 있어요';
+  if(/http 404/.test(m))return '주소를 찾을 수 없어요';
+  if(/http 5|http 423/.test(m))return 'Firebase 서버 오류예요 ('+m+')';
+  return '인터넷 연결을 확인해 주세요';}
+var syT=null,syBusy=false,syAgain=false;
+function syQueue(){if(!syOk())return;clearTimeout(syT);syT=setTimeout(syncNow,800);}
+function syRandCode(){var a=new Uint8Array(20),s='',C='abcdefghijkmnpqrstuvwxyz23456789',i;try{crypto.getRandomValues(a);}catch(e){for(i=0;i<20;i++)a[i]=Math.floor(Math.random()*256);}for(i=0;i<20;i++)s+=C[a[i]%C.length];return s;}
+function syncNow(){
+  if(!syOk()||typeof fetch!=='function')return;
+  if(syBusy){syAgain=true;return;}
+  syBusy=true;
+  fetch(syUrl()).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(r){
+    var remote=(r&&typeof r==='object'&&r.sets)?norm(r):null;
+    var before=core(DB),merged=remote?merge(DB,remote):norm(DB);
+    var changedLocal=core(merged)!==before;
+    if(changedLocal){bkSnap2();merged.cur=DB.cur;merged.pid=DB.pid;DB=norm(merged);saveLocal();var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();}
+    if(!remote||core(merged)!==core(remote)){
+      return fetch(syUrl(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:1,profiles:merged.profiles,sets:merged.sets,del:merged.del})}).then(function(r2){if(!r2.ok)throw new Error('http '+r2.status);syStat('함께 보는 중, 저장 '+syTime());});
+    }
+    syStat(changedLocal?'함께 보는 중, 받아옴 '+syTime():'함께 보는 중, 최신 상태 '+syTime());
+  }).catch(function(e){syStat(syErr(e),true);}).then(function(){syBusy=false;if(syAgain){syAgain=false;syQueue();}});
+}
+function bkSnap2(){try{snap();}catch(e){}}
+setInterval(function(){if(!document.hidden)syncNow();},15000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncNow();});
+function psets(){return DB.sets.filter(function(s){return s.pid===DB.pid;});}
+function pad2(n){return (n<10?'0':'')+n;}
+function todayK(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function dayLabel(k){var m=String(k||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';var d=new Date(+m[1],+m[2]-1,+m[3]);return (+m[2])+'월 '+(+m[3])+'일 ('+'일월화수목금토'.charAt(d.getDay())+')';}
+function daySet(k){return psets().filter(function(x){return x.date===k;})[0]||null;}
+function ensureDaySet(k){var x=daySet(k);if(!x){x={id:uid(),name:dayLabel(k),pid:DB.pid,date:k,words:[],nu:Date.now()};DB.sets.push(x);}return x;}
+function curSet(){var l=psets();var s=l.filter(function(x){return x.id===DB.cur;})[0]||l[0];if(!s){s={id:uid(),name:'내 단어장',pid:DB.pid,words:[]};DB.sets.push(s);}DB.cur=s.id;return s;}
+function curProf(){return DB.profiles.filter(function(p){return p.id===DB.pid;})[0]||DB.profiles[0];}
+function pIco(p,sz){var m=/^m:(\d+)$/.exec(p&&p.ico||'');return m?memoIco(+m[1],sz||22):'';}
+
+/* ---------- 소리 ---------- */
+var voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices()||[];}catch(e){voices=[];}}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function pickVoice(){var en=voices.filter(function(v){return /^en[-_]US/i.test(v.lang);});
+  var pref=en.filter(function(v){return /samantha|google us|natural|aria|jenny|ava|allison/i.test(v.name);});
+  return pref[0]||en[0]||voices.filter(function(v){return /^en/i.test(v.lang);})[0]||null;}
+var curAudio=null;
+function speak(text,rate,audioUrl){
+  if(!text)return;
+  try{if(curAudio){curAudio.pause();curAudio=null;}}catch(e){}
+  if('speechSynthesis' in window){
+    try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate||0.9;var v=pickVoice();if(v)u.voice=v;speechSynthesis.speak(u);return;}catch(e){}
+  }
+  if(audioUrl){try{curAudio=new Audio(audioUrl);curAudio.play();return;}catch(e){}}
+  toast('이 브라우저에서는 소리를 낼 수 없어요');
+}
+
+/* ---------- 상태 ---------- */
+var ui={tab:'cards',img:null,imgName:'',ocr:'',cands:[],busy:false,prog:0,progTxt:'',fillBusy:false,
+  deck:'all',idx:0,flip:false,order:null,
+  qmode:'ko',q:null,qScore:0,qTotal:0,editId:null,kor:false,mode:'ocr',txt:''};
+var AKEY='skyWords.key';function getKey(){try{return localStorage.getItem(AKEY)||'';}catch(e){return '';}}
+
+/* ---------- 사진 분석 ---------- */
+var STOP={the:1,a:1,an:1,is:1,are:1,was:1,were:1,to:1,of:1,and:1,in:1,on:1,it:1,at:1,or:1,be:1,as:1,by:1,for:1,if:1,so:1,no:1,do:1,he:1,she:1,we:1,me:1,my:1,us:1,am:1,i:1};
+function hasKo(s){return /[가-힣]/.test(s);}
+function wordsOf(t){return String(t||'').split(/[,.;·•、，\/]+/).map(function(x){return x.replace(/[^A-Za-z' -]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();}).filter(function(x){return x.length>1;});}
+function parseText(text){
+  var out=[],seen={},last=null,LAB=/(syn|ant)\s*[(\[]\s*\d*\s*[)\]]/i;
+  String(text||'').split(/\r?\n/).forEach(function(line){
+    line=line.replace(/[|_~=<>{}\\]/g,' ').replace(/\s+/g,' ').trim();
+    if(!line)return;
+    line=line.replace(/^\d{1,3}[\s.)]+(?=[A-Za-z가-힣])/,'');
+    var segs=[],rest=line,ix=line.search(LAB);
+    if(ix>=0){rest=line.slice(0,ix).trim();var tail=line.slice(ix),re=/(syn|ant)\s*[(\[]\s*\d*\s*[)\]]\s*([\s\S]*?)(?=(?:syn|ant)\s*[(\[]\s*\d*\s*[)\]]|$)/gi,mm;while((mm=re.exec(tail)))segs.push([mm[1].toLowerCase(),wordsOf(mm[2])]);}
+    var en=(rest.match(/[A-Za-z][A-Za-z'’-]+/g)||[]),cur=null;
+    if(rest&&hasKo(rest)&&en.length){
+      var ko=rest.replace(/[A-Za-z][A-Za-z'’-]+/g,' ').replace(/[0-9*•·]+/g,' ').replace(/\s+/g,' ').trim();
+      var w=en.join(' ').toLowerCase();
+      if(en.length<=4&&!seen[w]){seen[w]=1;cur={w:w,ko:ko,on:true,syn:[],ant:[]};out.push(cur);}
+    }else if(rest&&hasKo(rest)&&!en.length){
+      if(last)last.ko=(last.ko?last.ko+'; ':'')+rest.replace(/[0-9*•·]+/g,' ').replace(/\s+/g,' ').trim();
+    }else if(rest){
+      en.forEach(function(t){
+        var w=t.toLowerCase().replace(/^[-'’]+|[-'’]+$/g,'');
+        if(w.length<2||STOP[w]||seen[w])return;
+        seen[w]=1;cur={w:w,ko:'',on:true,syn:[],ant:[]};out.push(cur);
+      });
+    }
+    if(cur)last=cur;
+    if(segs.length&&last){segs.forEach(function(g){var key=g[0]==='syn'?'syn':'ant';g[1].forEach(function(x){if(last[key].indexOf(x)<0)last[key].push(x);});});}
+  });
+  return out;
+}
+function loadScript(src){return new Promise(function(res,rej){if(window.Tesseract)return res();var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('script'));};document.head.appendChild(s);});}
+function prepCanvas(img){
+  var max=1800,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,max/Math.max(w,h));
+  var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+  try{var d=x.getImageData(0,0,c.width,c.height),p=d.data,i,g,lo=255,hi=0;
+    for(i=0;i<p.length;i+=4){g=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];p[i]=p[i+1]=p[i+2]=g;if(g<lo)lo=g;if(g>hi)hi=g;}
+    var sc=hi>lo?255/(hi-lo):1;for(i=0;i<p.length;i+=4){g=(p[i]-lo)*sc;p[i]=p[i+1]=p[i+2]=g;}
+    x.putImageData(d,0,0);}catch(e){}
+  return c;
+}
+function rotateImg(deg){
+  if(!ui.img||ui.busy)return;
+  var im=new Image();im.onload=function(){var c=document.createElement('canvas'),r=((deg%360)+360)%360;
+    c.width=(r===90||r===270)?im.naturalHeight:im.naturalWidth;c.height=(r===90||r===270)?im.naturalWidth:im.naturalHeight;
+    var x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/180);x.drawImage(im,-im.naturalWidth/2,-im.naturalHeight/2);
+    ui.img=c.toDataURL('image/jpeg',0.92);render();};
+  im.src=ui.img;
+}
+var AI_PROMPT='이 사진은 영어 단어장(교재) 페이지예요. 사진이 기울어지거나 회전되어 있을 수 있어요. 페이지에 보이는 모든 표제어를 JSON 배열로만 출력해 주세요. 설명이나 코드블록 없이 JSON만 출력하세요. 각 항목은 이런 모양이에요: {"w":"영어 단어(소문자 기본형)","ph":"발음기호(대괄호 없이)","pos":"n, v, a, ad 중 하나 또는 비움","ko":"한글 뜻 전체(품사와 번호 표시 포함, 예: n. 감독, 연출자, 지도자)","syn":["동의어"],"ant":["반의어"],"ex":"영어 예문","exKo":"예문의 한글 번역","rel":"파생어나 관련 표현(예: direct v. 연출하다; directorial a. 감독의)"}. 사진에서 잘려 안 보이는 단어는 넣지 마세요. 값이 없는 항목은 빈 문자열이나 빈 배열로 두세요.';
+function runAi(){
+  var key=getKey();if(!key){toast('먼저 API 키를 저장해 주세요');return;}
+  if(!ui.img||ui.busy)return;
+  ui.busy=true;ui.prog=0.15;ui.progTxt='AI가 사진을 읽는 중이에요';render();
+  var im=new Image();
+  im.onload=function(){
+    var k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    var data=c.toDataURL('image/jpeg',0.85).split(',')[1];
+    fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:6000,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:data}},{type:'text',text:AI_PROMPT}]}]})
+    }).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(j){
+      var t=((j.content||[]).filter(function(x){return x.type==='text';})[0]||{}).text||'';
+      var a=t.indexOf('['),b=t.lastIndexOf(']');if(a<0||b<a)throw new Error('format');
+      var arr=JSON.parse(t.slice(a,b+1)),seen={};
+      ui.cands=arr.filter(function(x){return x&&x.w;}).map(function(x){return {w:String(x.w).toLowerCase().trim(),ko:String(x.ko||'').trim(),syn:Array.isArray(x.syn)?x.syn:[],ant:Array.isArray(x.ant)?x.ant:[],ph:String(x.ph||'').replace(/^\[|\]$/g,''),pos:String(x.pos||''),ex:String(x.ex||''),exKo:String(x.exKo||''),rel:String(x.rel||''),on:true};}).filter(function(x){if(seen[x.w])return false;seen[x.w]=1;return true;});
+      ui.ocr='';ui.busy=false;render();if(!ui.cands.length)toast('읽힌 단어가 없어요');
+    }).catch(function(e){ui.busy=false;render();var m=String(e&&e.message||'');toast(/401|403/.test(m)?'API 키가 맞지 않아요':/429/.test(m)?'요청이 너무 많아요. 잠시 뒤에 다시 해 보세요':/format|JSON/.test(m)?'결과를 읽지 못했어요. 다시 해 보세요':'AI에 연결하지 못했어요. 인터넷과 키를 확인해 주세요');});
+  };
+  im.onerror=function(){ui.busy=false;render();toast('사진을 열지 못했어요');};
+  im.src=ui.img;
+}
+var CIRC={'ⓝ':'n. ','ⓥ':'v. ','ⓐ':'a. ','ⓓ':'ad. ','①':'1. ','②':'2. ','③':'3. ','④':'4. '};
+function circ(t){return String(t).replace(/[ⓝⓥⓐⓓ①②③④]/g,function(c){return CIRC[c];}).replace(/\s+/g,' ').trim();}
+function parseBook(text){
+  var H1=/^\s*\d{2,4}\s*[.)]?\s+([A-Za-z][A-Za-z'-]*(?: [A-Za-z][A-Za-z'-]*){0,3}?)\s*(\[[^\]]*\])\s*(.*)$/,H2=/^\s*\d{2,4}\s*[.)]?\s+([A-Za-z][A-Za-z'-]*)()\s*(.*)$/,out=[],seen={},cur=null;
+  function fin(){if(!cur)return;cur.ko=circ(cur.ko);var m=cur.ko.match(/^(ad|n|v|a)\./);cur.pos=m?m[1]:'';
+    if(cur.ko.indexOf('≡')>=0){var p=cur.ko.split('≡');cur.ko=p[0].trim();cur.syn=p.slice(1).join(',').split(/[,;]/).map(function(x){return x.trim().toLowerCase();}).filter(Boolean);}
+    cur.ex=cur.ex.trim();cur.exKo=cur.exKo.trim();if(!seen[cur.w]){seen[cur.w]=1;out.push(cur);}cur=null;}
+  String(text||'').split(/\r?\n/).forEach(function(raw){
+    var line=raw.replace(/\s+/g,' ').trim();if(!line)return;
+    var m=line.match(H1)||line.match(H2);
+    if(m&&m[1].trim().length>1&&(m[2]||hasKo(m[3])||!/[A-Za-z]{2,}\s+[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(m[3]||''))){
+      fin();cur={w:m[1].trim().toLowerCase(),ph:(m[2]||'').replace(/^\[|\]$/g,'').trim(),ko:'',syn:[],ant:[],ex:'',exKo:'',rel:'',pos:'',on:true};
+      var rest=(m[3]||'').trim();if(rest)feed(rest);return;}
+    if(cur)feed(line);
+  });
+  function feed(line){
+    if(/^[⊕+]/.test(line)){cur.rel+=(cur.rel?'; ':'')+circ(line.replace(/^[⊕+]\s*/,''));return;}
+    var pm=line.match(/^\[([^\]]+)\]\s*(.*)$/);
+    if(pm&&!cur.ph){cur.ph=pm[1].trim();line=pm[2];if(!line)return;}
+    if(hasKo(line)){
+      if(!cur.ex)cur.ko+=(cur.ko?' ':'')+line;else if(!cur.exKo)cur.exKo=line;else cur.exKo+=' '+line;
+    }else if(/[A-Za-z]+(\s+[A-Za-z']+){4,}/.test(line)){
+      if(!cur.exKo)cur.ex+=(cur.ex?' ':'')+line;
+    }else if(!cur.ex&&/≡/.test(line)){cur.ko+=' '+line;}
+  }
+  fin();return out;
+}
+function parseJsonCands(t){
+  var a=t.indexOf('['),b=t.lastIndexOf(']');if(a<0||b<a)return null;
+  try{var arr=JSON.parse(t.slice(a,b+1));if(!Array.isArray(arr)||!arr.length||typeof arr[0]!=='object')return null;var seen={};
+    return arr.filter(function(x){return x&&x.w;}).map(function(x){return {w:String(x.w).toLowerCase().trim(),ko:String(x.ko||'').trim(),syn:Array.isArray(x.syn)?x.syn:[],ant:Array.isArray(x.ant)?x.ant:[],ph:String(x.ph||'').replace(/^\[|\]$/g,''),pos:String(x.pos||''),ex:String(x.ex||''),exKo:String(x.exKo||''),rel:String(x.rel||''),on:true};}).filter(function(x){if(seen[x.w])return false;seen[x.w]=1;return true;});
+  }catch(e){return null;}
+}
+function runText(){
+  var t=($('txtIn')||{}).value||'';ui.txt=t;if(!t.trim()){toast('글자를 붙여넣어 주세요');return;}
+  var c=parseJsonCands(t);if(!c||!c.length){c=parseBook(t);if(!c.length)c=parseText(t);}
+  c.forEach(function(x){x.ko=String(x.ko||'').replace(/^[\s:\-–—=]+/,'');});
+  ui.cands=c;ui.ocr='';render();if(!c.length)toast('단어를 찾지 못했어요');
+}
+function runOcr(){
+  if(ui.mode==='ai'){runAi();return;}
+  if(!ui.img||ui.busy)return;
+  ui.busy=true;ui.prog=0;ui.progTxt='글자 읽는 도구를 불러오는 중이에요';render();
+  var im=new Image();
+  im.onload=function(){
+    var canvas=prepCanvas(im);
+    loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js').then(function(){
+      return Tesseract.recognize(canvas,ui.kor?'eng+kor':'eng',{logger:function(m){
+        if(m&&typeof m.progress==='number'){ui.prog=m.progress;ui.progTxt=(m.status||'')==='recognizing text'?'사진 속 글자를 읽는 중이에요':'언어 데이터를 불러오는 중이에요';var b=$('pgbar');if(b)b.style.width=Math.round(ui.prog*100)+'%';var t=$('pgtxt');if(t)t.textContent=ui.progTxt+' '+Math.round(ui.prog*100)+'%';}
+      }});
+    }).then(function(r){
+      ui.ocr=(r&&r.data&&r.data.text)||'';ui.cands=parseText(ui.ocr);ui.busy=false;render();
+      if(!ui.cands.length)toast('읽힌 단어가 없어요. 사진을 더 밝고 반듯하게 찍어 보세요');
+    }).catch(function(){ui.busy=false;render();toast('글자를 읽지 못했어요. 인터넷 연결을 확인해 주세요');});
+  };
+  im.onerror=function(){ui.busy=false;render();toast('사진을 열지 못했어요');};
+  im.src=ui.img;
+}
+
+/* ---------- 뜻과 발음 찾기 ---------- */
+function fetchJson(url){return fetch(url).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();});}
+function lookup(word){
+  var multi=/\s/.test(word.w),p=[];
+  if(!multi){p.push(fetchJson('https://api.dictionaryapi.dev/v2/entries/en/'+encodeURIComponent(word.w)).then(function(j){
+    var e=j&&j[0];if(!e)return;
+    if(!word.ph)word.ph=e.phonetic||((e.phonetics||[]).filter(function(x){return x.text;})[0]||{}).text||'';
+    var au=(e.phonetics||[]).filter(function(x){return x.audio;})[0];if(au&&!word.audio)word.audio=au.audio;
+    var done=false;(e.meanings||[]).forEach(function(m){(m.definitions||[]).forEach(function(d){if(done)return;if(!word.def)word.def=d.definition||'';if(!word.ex&&d.example)word.ex=d.example;if(word.def)done=true;});});
+    if(!word.pos&&e.meanings&&e.meanings[0])word.pos=e.meanings[0].partOfSpeech||'';
+    var sy=[],an=[];(e.meanings||[]).forEach(function(m){(m.synonyms||[]).forEach(function(x){if(sy.indexOf(x)<0)sy.push(x);});(m.antonyms||[]).forEach(function(x){if(an.indexOf(x)<0)an.push(x);});(m.definitions||[]).forEach(function(d){(d.synonyms||[]).forEach(function(x){if(sy.indexOf(x)<0)sy.push(x);});(d.antonyms||[]).forEach(function(x){if(an.indexOf(x)<0)an.push(x);});});});
+    if(!(word.syn&&word.syn.length))word.syn=sy.slice(0,3);if(!(word.ant&&word.ant.length))word.ant=an.slice(0,2);
+  }).catch(function(){}));}
+  if(!word.ko){p.push(fetchJson('https://api.mymemory.translated.net/get?q='+encodeURIComponent(word.w)+'&langpair=en|ko').then(function(j){
+    var t=j&&j.responseData&&j.responseData.translatedText;
+    if(t&&!/MYMEMORY|INVALID|QUERY LENGTH/i.test(t)&&t.toLowerCase()!==word.w&&hasKo(t))word.ko=t;
+  }).catch(function(){}));}
+  return Promise.all(p);
+}
+function fillAll(){
+  var s=curSet(),todo=s.words.filter(function(w){return !w.looked;});
+  if(!todo.length||ui.fillBusy)return;
+  ui.fillBusy=true;var n=0,total=todo.length,i=0;
+  function next(){
+    if(i>=todo.length){ui.fillBusy=false;save();render();toast('뜻과 발음 찾기를 마쳤어요');return;}
+    var batch=todo.slice(i,i+3);i+=3;
+    Promise.all(batch.map(function(w){return lookup(w).then(function(){w.looked=true;w.u=Date.now();n++;});})).then(function(){
+      save();ui.progTxt='뜻 찾는 중 '+n+'/'+total;var t=$('fillTxt');if(t)t.textContent=ui.progTxt;setTimeout(next,250);
+    });
+  }
+  ui.progTxt='뜻 찾는 중 0/'+total;render();next();
+}
+
+/* ---------- 화면 ---------- */
+var TABS=[['cards','🃏','카드'],['list','📋','목록'],['quiz','🎯','퀴즈'],['test','📝','시험지'],['photo','📷','사진'],['set','⚙️','설정']];
+function setSelect(){
+  var pc=DB.profiles.length>1?'<div class="row" style="margin-bottom:10px">'+DB.profiles.map(function(p){return '<button type="button" class="chip'+(p.id===DB.pid?' on':'')+'" data-a="pickp" data-id="'+p.id+'" aria-pressed="'+(p.id===DB.pid)+'">'+pIco(p,22)+' '+esc(p.name)+'</button>';}).join('')+'</div>':'';
+  return pc+'<div class="row" style="margin-bottom:12px"><select class="txt" id="setSel" aria-label="단어장 고르기">'+psets().slice().sort(function(a,b){return a.date&&b.date?(a.date<b.date?1:-1):a.date?-1:b.date?1:0;}).map(function(s){return '<option value="'+s.id+'"'+(s.id===DB.cur?' selected':'')+'>'+esc(s.name)+' ('+s.words.length+')</option>';}).join('')+'</select>'+
+    '<button class="btn ghost sm" data-a="newset">＋ 새 단어장</button></div>'+
+    '<div class="row" style="margin:-4px 0 12px"><label class="muted" style="margin:0" for="dayGo">날짜로 찾기</label><input type="date" class="txt" id="dayGo" value="'+esc((psets().filter(function(x){return x.id===DB.cur;})[0]||{}).date||'')+'" style="flex:0 1 160px"><button class="btn ghost sm" data-a="today">오늘 단어</button></div>';
+}
+function vPhoto(){
+  var s=curSet(),h=setSelect();
+  h+='<div class="card"><h2>사진으로 단어 만들기</h2><p class="sub">단어가 적힌 교재나 단어장을 찍어서 올리면 글자를 읽어서 단어 후보를 만들어 줘요. 반듯하고 밝게 찍을수록 잘 읽혀요.</p>'+
+    '<label class="drop" for="file">'+SVG.cam+'<span>'+(ui.img?'다른 사진 고르기':'사진 찍기 또는 고르기')+'</span></label>'+
+    '<input type="file" id="file" accept="image/*" hidden>'+
+    (ui.img?'<img class="preview" src="'+ui.img+'" alt="올린 사진">':'')+
+    (ui.img?'<div class="row" style="margin-top:10px;justify-content:center"><button class="btn ghost sm" data-a="rot" data-d="-90">↺ 왼쪽으로 돌리기</button><button class="btn ghost sm" data-a="rot" data-d="90">↻ 오른쪽으로 돌리기</button></div>':'')+
+    '<div class="row" style="margin-top:12px"><button class="btn sm'+(ui.mode==='ai'?'':' ghost')+'" data-a="mode" data-d="ai">AI로 읽기 (정확해요)</button><button class="btn sm'+(ui.mode==='ocr'?'':' ghost')+'" data-a="mode" data-d="ocr">기본 글자 읽기 (무료)</button><button class="btn sm'+(ui.mode==='text'?'':' ghost')+'" data-a="mode" data-d="text">글자 붙여넣기 (무료)</button></div>'+
+    (ui.mode==='text'?'<div style="margin-top:10px"><p class="muted" style="font-size:13px;margin:0 0 6px">휴대폰의 사진 속 글자 복사 기능이나 클로드 채팅에서 뽑은 글자를 붙여넣으세요. 교재 모양(번호, 단어, 발음, 뜻, 예문)과 한 줄에 하나씩 적은 목록 모두 돼요.</p><textarea class="txt" id="txtIn" rows="8" style="width:100%" placeholder="461 director [diréktər]&#10;n. 감독, 연출자 ≡ leader&#10;예문...&#10;번역...">'+esc(ui.txt||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn" data-a="txtgo">단어 후보 만들기</button><button class="btn ghost sm" data-a="cpprompt">클로드에게 보낼 요청문 복사</button></div></div>':'')+
+    (ui.mode==='ai'?'<div style="margin-top:10px"><p class="muted" style="font-size:13px;margin:0 0 6px">교재 사진처럼 복잡한 쪽도 단어, 발음기호, 뜻, 동의어, 예문까지 읽어요. Anthropic API 키가 필요하고, 키는 이 기기에만 저장돼요. 사진은 읽을 때만 Anthropic으로 보내져요.</p><div class="row"><input class="txt" id="keyI" type="password" autocomplete="off" placeholder="sk-ant-..." value="'+esc(getKey())+'" style="flex:1 1 200px" aria-label="API 키"><button class="btn ghost sm" data-a="savekey">키 저장</button></div></div>':
+      '<div class="row" style="margin-top:10px"><label class="row" style="gap:6px"><input type="checkbox" id="korChk"'+(ui.kor?' checked':'')+'> 한글 뜻도 같이 읽기 <span class="muted" style="margin:0">(처음에 조금 오래 걸려요)</span></label></div><p class="muted" style="font-size:13px;margin:6px 0 0">단순한 표나 인쇄 목록에 알맞아요. 교재 쪽이 기울거나 곡면이면 잘 안 읽혀요.</p>')+
+    (ui.mode==='text'?'':'<div class="row" style="margin-top:10px"><button class="btn" data-a="ocr"'+(ui.img&&!ui.busy?'':' disabled')+'>'+(ui.mode==='ai'?'AI로 읽기':'글자 읽기')+'</button></div>')+
+    (ui.busy?'<div class="bar"><i id="pgbar" style="width:'+Math.round(ui.prog*100)+'%"></i></div><div class="muted" id="pgtxt">'+esc(ui.progTxt)+'</div>':'')+'</div>';
+  if(ui.cands.length){
+    h+='<div class="card"><h2>읽은 단어</h2><p class="sub">틀리게 읽힌 글자는 고치고, 필요 없는 단어는 체크를 풀어 주세요. 뜻을 비워 두면 자동으로 찾아요.</p><div class="cand">'+
+      ui.cands.map(function(c,i){return '<input type="checkbox" data-i="'+i+'" data-f="on"'+(c.on?' checked':'')+' aria-label="포함"><input type="text" class="txt" data-i="'+i+'" data-f="w" value="'+esc(c.w)+'" aria-label="영어 단어"><input type="text" class="txt" data-i="'+i+'" data-f="ko" value="'+esc(c.ko)+'" placeholder="뜻(선택)" aria-label="뜻">';}).join('')+'</div>'+
+      '<div class="row" style="margin:0 0 10px"><label class="muted" style="margin:0" for="addDay">며칠 단어인가요?</label><input type="date" class="txt" id="addDay" value="'+esc(ui.addDay||todayK())+'" style="flex:0 1 160px"></div>'+
+      '<div class="row"><button class="btn" data-a="make">단어 카드 만들기 ('+ui.cands.filter(function(c){return c.on;}).length+')</button>'+
+      '<button class="btn ghost" data-a="rawtoggle">읽힌 글자 직접 고치기</button></div>'+
+      (ui.rawOpen?'<textarea class="txt" id="raw" rows="6" style="width:100%;margin-top:10px">'+esc(ui.ocr)+'</textarea><div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="reparse">이 글자로 다시 나누기</button></div>':'')+'</div>';
+  }
+  var nb=s.words.filter(function(w){return !w.looked;}).length;
+  if(nb||ui.fillBusy)h+='<div class="card"><h2>뜻과 발음 찾기</h2><p class="sub">뜻과 예문은 인터넷 사전에서 가져와요. 소리는 이 기기의 음성으로 읽어 줘요.</p><div class="row"><button class="btn" data-a="fill"'+(ui.fillBusy?' disabled':'')+'>'+nb+'개 뜻 찾기</button><span class="muted" id="fillTxt" style="margin:0">'+esc(ui.fillBusy?ui.progTxt:'')+'</span></div></div>';
+  h+='<div class="card"><h2>직접 추가</h2><div class="row"><input class="txt" id="addW" placeholder="영어 단어" style="flex:1 1 130px"><input class="txt" id="addK" placeholder="뜻(선택)" style="flex:1 1 130px"><button class="btn sm" data-a="addone">추가</button></div></div>';
+  return h;
+}
+function deckWords(){var s=curSet();return s.words.filter(function(w){return ui.deck==='all'||!w.known;});}
+function vCards(){
+  var s=curSet(),h=setSelect(),ws=deckWords();
+  if(ui.order){var map={};ws.forEach(function(w){map[w.id]=w;});var o=ui.order.filter(function(id){return map[id];});ws.forEach(function(w){if(o.indexOf(w.id)<0)o.push(w.id);});ws=o.map(function(id){return map[id];});}
+  h+='<div class="row" style="margin-bottom:10px"><button class="btn sm'+(ui.deck==='all'?'':' ghost')+'" data-a="deck" data-d="all">전체</button><button class="btn sm'+(ui.deck==='left'?'':' ghost')+'" data-a="deck" data-d="left">모르는 것만</button><button class="btn sm ghost" data-a="shuffle">섞기</button></div>';
+  if(!ws.length){return h+'<div class="card"><p class="muted" style="margin:0">'+(s.words.length?'모르는 단어가 없어요. 대단해요!':'아직 단어가 없어요. 사진 탭에서 단어를 만들어 보세요.')+'</p></div>';}
+  if(ui.idx>=ws.length)ui.idx=0;if(ui.idx<0)ui.idx=ws.length-1;
+  var w=ws[ui.idx];
+  h+='<div class="prog">'+(ui.idx+1)+' / '+ws.length+'</div>'+
+    '<div class="fc"><div class="fci'+(ui.flip?' flip':'')+'" data-a="flip"><div class="face"><div class="big">'+esc(w.w)+'</div>'+(w.ph?'<div class="ph">'+esc(w.ph)+'</div>':'')+
+    '<div class="row" style="justify-content:center"><button class="spk" data-a="say" data-id="'+w.id+'" aria-label="발음 듣기">'+SVG.spk+' 듣기</button><button class="spk" data-a="slow" data-id="'+w.id+'" aria-label="천천히 듣기">🐢 천천히</button></div><div class="muted" style="margin:0">눌러서 뒤집기</div></div>'+
+    '<div class="face back"><div class="mean">'+esc(w.ko||'뜻이 아직 없어요')+'</div>'+(w.pos?'<span class="tag">'+esc(w.pos)+'</span>':'')+(w.def?'<div class="def">'+esc(w.def)+'</div>':'')+(w.ex?'<div class="ex">'+esc(w.ex)+(w.exKo?'<br><span class="def">'+esc(w.exKo)+'</span>':'')+'</div><button class="spk" data-a="sayex" data-id="'+w.id+'" aria-label="예문 듣기">'+SVG.spk+' 예문 듣기</button>':'')+(w.rel?'<div class="def">'+esc(w.rel)+'</div>':'')+'</div></div></div>'+
+    '<div class="row" style="justify-content:center;margin-bottom:10px"><button class="btn ghost" data-a="prev">이전</button><button class="btn ghost" data-a="dont" data-id="'+w.id+'">몰라요</button><button class="btn" data-a="know" data-id="'+w.id+'">알아요</button><button class="btn ghost" data-a="next">다음</button></div>';
+  return h;
+}
+function vList(){
+  var s=curSet(),h=setSelect();
+  h+='<div class="card"><h2>'+esc(s.name)+' <span class="muted" style="font-size:14px">단어 '+s.words.length+'개, 아는 단어 '+s.words.filter(function(w){return w.known;}).length+'개</span></h2><div class="row" style="margin:8px 0"><button class="btn ghost sm" data-a="renset">이름 바꾸기</button><button class="btn ghost sm" data-a="delset">단어장 지우기</button><label class="muted" style="margin:0" for="setDate">날짜</label><input type="date" class="txt" id="setDate" value="'+esc(s.date||'')+'" style="flex:0 1 160px"></div>';
+  if(!s.words.length)h+='<p class="muted">아직 단어가 없어요.</p>';
+  h+='<div class="list">'+s.words.map(function(w){
+    if(ui.editId===w.id)return '<div class="it"><div class="wd"><input class="txt" id="eW" value="'+esc(w.w)+'" style="width:100%;margin-bottom:6px"><input class="txt" id="eK" value="'+esc(w.ko||'')+'" placeholder="뜻" style="width:100%;margin-bottom:6px"><input class="txt" id="eS" value="'+esc((w.syn||[]).join(', '))+'" placeholder="동의어 (쉼표로 구분)" style="width:100%;margin-bottom:6px"><input class="txt" id="eA" value="'+esc((w.ant||[]).join(', '))+'" placeholder="반의어 (쉼표로 구분)" style="width:100%"></div><button class="btn sm" data-a="esave" data-id="'+w.id+'">저장</button><button class="btn sm ghost" data-a="ecancel">취소</button></div>';
+    return '<div class="it"><button class="spk" data-a="say" data-id="'+w.id+'" aria-label="발음 듣기">'+SVG.spk+'</button><div class="wd"><b>'+esc(w.w)+'</b>'+(w.known?'<span class="tag">알아요</span>':'')+'<span>'+esc(w.ko||'뜻 없음')+(w.ph?'  '+esc(w.ph):'')+'</span>'+((w.syn&&w.syn.length)||(w.ant&&w.ant.length)?'<span>'+((w.syn&&w.syn.length)?'동의어 '+esc(w.syn.join(', ')):'')+((w.ant&&w.ant.length)?'  반의어 '+esc(w.ant.join(', ')):'')+'</span>':'')+'</div><button class="btn sm ghost" data-a="edit" data-id="'+w.id+'">고치기</button><button class="btn sm ghost" data-a="del" data-id="'+w.id+'" aria-label="지우기">지우기</button></div>';
+  }).join('')+'</div></div>';
+  return h;
+}
+function vSet(){
+  var h='<div class="card"><h2>👧 프로필</h2><p class="sub">아이마다 단어장이 따로 저장돼요. 엄마 단어장을 따로 만들어도 돼요.</p><div class="list">'+
+    DB.profiles.map(function(p){var conf=ui.delP===p.id;
+      return '<div class="it"><button type="button" class="chip emo'+(ui.pEmoEdit===p.id?' on':'')+'" data-a="pemoedit" data-id="'+p.id+'" aria-label="아이콘 바꾸기">'+pIco(p,28)+'</button><input class="txt" data-pn="'+p.id+'" value="'+esc(p.name)+'" aria-label="이름" style="flex:1;min-width:0">'+
+        (conf?'<span class="muted" style="margin:0">단어도 지워져요</span><button class="btn sm danger" data-a="pdel2" data-id="'+p.id+'">삭제</button><button class="btn sm ghost" data-a="pdelx">취소</button>':'<button class="btn sm ghost" data-a="pdel" data-id="'+p.id+'">지우기</button>')+'</div>';}).join('')+'</div>';
+  if(ui.pEmoEdit){var cats=['동물','음식','소품','이벤트'],cat=ui.pCat||'동물',cp=DB.profiles.filter(function(p){return p.id===ui.pEmoEdit;})[0];
+    h+='<div class="row" style="margin-top:10px">'+cats.map(function(c){return '<button type="button" class="chip'+(c===cat?' on':'')+'" data-a="pcat" data-id="'+c+'">'+c+'</button>';}).join('')+'</div><div class="row" style="margin-top:8px">';
+    for(var i=0;i<MICO.length;i++){if(icoCat(i)!==cat)continue;h+='<button type="button" class="chip emo'+(cp&&cp.ico==='m:'+i?' on':'')+'" data-a="pico" data-i="'+i+'" aria-label="'+esc(MICO[i][0])+'">'+memoIco(i,30)+'</button>';}
+    h+='</div>';}
+  h+='<div class="row" style="margin-top:12px"><input class="txt" id="pNew" placeholder="새 프로필 이름" style="flex:1 1 140px"><button class="btn sm" data-a="padd">＋ 추가</button></div></div>';
+  h+='<div class="card"><h2>백업</h2><p class="sub">단어는 이 브라우저에만 저장돼요. 가끔 파일로 내보내 두세요.</p><div class="row"><button class="btn ghost sm" data-a="export">내보내기</button><label class="btn ghost sm" for="imp" style="cursor:pointer">가져오기</label><input type="file" id="imp" accept=".json,application/json" hidden></div></div>';
+  h+='<div class="card"><h2>🔄 함께 보기</h2><p class="sub">엄마와 딸이 <b>같은 코드</b>를 넣으면 같은 단어장을 함께 봐요. 서로 추가한 단어와 "알아요" 표시가 합쳐지고, 한쪽이 다른 쪽을 지우지는 않아요. 코드를 아는 사람은 누구나 볼 수 있으니 가족끼리만 알려 주세요.</p>'+
+    '<label class="muted" for="syCodeI" style="display:block;margin-bottom:4px">함께 보기 코드</label><div class="row"><input id="syCodeI" class="txt" style="flex:1 1 200px" value="'+esc(SY.code||'')+'" placeholder="영문과 숫자 12자 이상" autocapitalize="off" autocomplete="off"><button class="btn ghost sm" data-a="sygen">새 코드 만들기</button></div>'+
+    '<div class="row" style="margin-top:12px">'+(SY.on?'<button class="btn ghost sm" data-a="syoff">끄기</button><button class="btn sm" data-a="sysync">지금 맞추기</button>':'<button class="btn" data-a="syon">켜기</button>')+'<button class="btn ghost sm" data-a="sycopy">코드 복사</button></div>'+
+    '<p class="muted" id="syStat" style="margin:10px 0 0">'+esc(SY.on?(SY.msg||'연결 중'):'꺼져 있어요')+'</p><p class="muted" style="margin:6px 0 0;font-size:12.5px">루틴 놀이터에서 쓰는 코드를 그대로 넣어도 돼요. 저장되는 곳이 따로라서 서로 섞이지 않아요.</p></div>';
+  return h;
+}
+function testOpts(){var t=ui.t;if(!t){t=ui.t={title:'단어 시험',kind:'ko',scope:'all',from:1,to:0,count:20,shuffle:true,extra:false,ans:true,items:null};}return t;}
+function buildTest(){
+  var t=testOpts(),s=curSet(),pool=s.words.filter(function(w){return t.scope==='all'||!w.known;});
+  var from=Math.max(1,+t.from||1),to=+t.to>0?+t.to:pool.length;pool=pool.slice(from-1,to);
+  if(t.shuffle)pool=pool.slice().sort(function(){return Math.random()-0.5;});
+  var n=Math.max(1,Math.min(+t.count||20,pool.length));pool=pool.slice(0,n);
+  t.items=pool.map(function(w,i){var show=(t.kind==='ko'||t.kind==='both')?'w':t.kind==='en'?'k':t.kind==='study'?'a':(Math.random()<0.5?'w':'k');return {id:w.id,show:show};});
+}
+function meanOf(w){return w.ko||w.def||'';}
+function paperHtml(){
+  var t=testOpts(),s=curSet();if(!t.items)buildTest();
+  var items=t.items.map(function(it){return {w:s.words.filter(function(x){return x.id===it.id;})[0],show:it.show};}).filter(function(x){return x.w;});
+  if(!items.length)return '';
+  var study=t.kind==='study',ex=t.extra;
+  function head(ans,sub){return '<h3>'+esc(t.title||'단어 시험')+(sub?' ('+sub+')':'')+(ans?' 정답':'')+'</h3><div class="meta"><span>'+(study||ans?'':'이름: ______________')+'</span><span>'+(study||ans?'':'날짜: ____월 ____일')+'</span><span>'+(study||ans?'':'점수: ______ / '+items.length)+'</span></div>';}
+  function table(ans,list,force){list=list||items;
+    var th='<tr><th style="width:46px;white-space:nowrap">번호</th><th style="width:26%">단어</th><th>뜻</th>'+(ex?'<th style="width:24%">동의어</th><th style="width:20%">반의어</th>':'')+'</tr>';
+    var rows=list.map(function(it,i){var w=it.w,sh=force||it.show,showW=study||ans||sh==='w',showK=study||ans||sh==='k';
+      var syn=(w.syn||[]).join(', '),ant=(w.ant||[]).join(', ');
+      return '<tr><td class="no">'+(i+1)+'</td><td class="wd'+(showW?'':' blank')+'">'+(showW?esc(w.w):'')+'</td><td class="'+(showK?'':'blank')+'">'+(showK?esc(meanOf(w)):'')+'</td>'+
+        (ex?'<td class="'+(study||ans?'':'blank')+'">'+((study||ans)?esc(syn):'')+'</td><td class="'+(study||ans?'':'blank')+'">'+((study||ans)?esc(ant):'')+'</td>':'')+'</tr>';}).join('');
+    return '<table><thead>'+th+'</thead><tbody>'+rows+'</tbody></table>';
+  }
+  var h;
+  if(t.kind==='both'){
+    var rev=items.slice().reverse();
+    h=head(false,'영어 보고 뜻 쓰기')+table(false,items,'w')+'<div class="brk">'+head(false,'뜻 보고 영어 쓰기')+table(false,rev,'k')+'</div>';
+    if(t.ans)h+='<div class="brk">'+head(true)+table(true)+'</div>';
+    return h;
+  }
+  h=head(false)+table(false);
+  if(t.ans&&!study)h+='<div class="brk">'+head(true)+table(true)+'</div>';
+  return h;
+}
+function vTest(){
+  var s=curSet(),t=testOpts(),h=setSelect().replace('<div class="row"','<div class="row noprint"').replace(/^<div class="row noprint" style="margin-bottom:10px">/,'<div class="row noprint" style="margin-bottom:10px">');
+  var n=s.words.length;
+  h='<div class="noprint">'+h+'</div>';
+  if(!n)return h+'<div class="card noprint"><p class="muted" style="margin:0">단어가 있어야 시험지를 만들 수 있어요. 사진 탭에서 단어를 먼저 만들어 주세요.</p></div>';
+  h+='<div class="card noprint"><h2>시험지 만들기</h2><p class="sub">고른 단어로 시험지와 정답지를 만들어요. 아래 버튼으로 인쇄하거나 PDF로 저장할 수 있어요.</p>'+
+    '<div class="row" style="margin-bottom:10px"><label class="muted" style="margin:0" for="tTitle">제목</label><input class="txt" id="tTitle" data-t="title" value="'+esc(t.title)+'" style="flex:1 1 160px"></div>'+
+    '<div class="row" style="margin-bottom:10px"><label class="muted" style="margin:0" for="tKind">형식</label><select class="txt" id="tKind" data-t="kind"><option value="ko"'+(t.kind==='ko'?' selected':'')+'>영어 보고 뜻 쓰기</option><option value="en"'+(t.kind==='en'?' selected':'')+'>뜻 보고 영어 쓰기</option><option value="both"'+(t.kind==='both'?' selected':'')+'>두 가지 모두 (뜻 쓰기 + 영어 쓰기)</option><option value="mix"'+(t.kind==='mix'?' selected':'')+'>섞어서</option><option value="study"'+(t.kind==='study'?' selected':'')+'>단어장 (정답 다 보이게)</option></select></div>'+
+    '<div class="row" style="margin-bottom:10px"><label class="muted" style="margin:0" for="tScope">범위</label><select class="txt" id="tScope" data-t="scope"><option value="all"'+(t.scope==='all'?' selected':'')+'>전체 단어</option><option value="left"'+(t.scope==='left'?' selected':'')+'>모르는 단어만</option></select>'+
+    '<input class="txt" type="number" min="1" id="tFrom" data-t="from" value="'+(+t.from||1)+'" style="width:70px" aria-label="시작 번호"><span class="muted" style="margin:0">번부터</span><input class="txt" type="number" min="0" id="tTo" data-t="to" value="'+(+t.to||'')+'" placeholder="끝" style="width:70px" aria-label="끝 번호"><span class="muted" style="margin:0">번까지</span></div>'+
+    '<div class="row" style="margin-bottom:10px"><label class="muted" style="margin:0" for="tCount">문제 수</label><input class="txt" type="number" min="1" id="tCount" data-t="count" value="'+(+t.count||20)+'" style="width:80px"><label class="row" style="gap:6px"><input type="checkbox" data-t="shuffle"'+(t.shuffle?' checked':'')+'> 순서 섞기</label></div>'+
+    '<div class="row" style="margin-bottom:12px"><label class="row" style="gap:6px"><input type="checkbox" data-t="extra"'+(t.extra?' checked':'')+'> 동의어, 반의어 칸 넣기</label><label class="row" style="gap:6px"><input type="checkbox" data-t="ans"'+(t.ans?' checked':'')+'> 정답지 함께</label></div>'+
+    '<div class="row"><button class="btn" data-a="print">PDF로 저장 / 인쇄</button><button class="btn ghost" data-a="rebuild">문제 다시 뽑기</button></div>'+
+    '<p class="muted" style="margin:10px 0 0;font-size:12.5px">인쇄 화면에서 "PDF로 저장"을 고르면 파일이 돼요. 폰에서는 공유 버튼의 "파일에 저장"을 쓰세요.</p></div>';
+  var p=paperHtml();
+  h+=p?'<div class="paper" id="paper">'+p+'</div>':'<div class="card noprint"><p class="muted" style="margin:0">조건에 맞는 단어가 없어요.</p></div>';
+  return h;
+}
+function newQ(){
+  var s=curSet(),pool=s.words.filter(function(w){return w.ko;});
+  if(pool.length<4){ui.q=null;return;}
+  var w=pool[Math.floor(Math.random()*pool.length)],wr=[];
+  pool.slice().sort(function(){return Math.random()-0.5;}).forEach(function(x){if(x.id!==w.id&&wr.length<3)wr.push(x);});
+  var opts=wr.concat([w]).sort(function(){return Math.random()-0.5;});
+  ui.q={w:w,opts:opts,pick:null};
+  if(ui.qmode==='ear')setTimeout(function(){speak(w.w,0.9,w.audio);},200);
+}
+function vQuiz(){
+  var s=curSet(),h=setSelect();
+  h+='<div class="row" style="margin-bottom:10px"><button class="btn sm'+(ui.qmode==='ko'?'':' ghost')+'" data-a="qmode" data-d="ko">단어 보고 뜻 고르기</button><button class="btn sm'+(ui.qmode==='ear'?'':' ghost')+'" data-a="qmode" data-d="ear">듣고 단어 고르기</button></div>';
+  if(s.words.filter(function(w){return w.ko;}).length<4)return h+'<div class="card"><p class="muted" style="margin:0">뜻이 있는 단어가 4개 이상 있어야 퀴즈를 낼 수 있어요.</p></div>';
+  if(!ui.q)newQ();var q=ui.q;
+  h+='<div class="card"><div class="prog">맞힌 개수 '+ui.qScore+' / '+ui.qTotal+'</div>';
+  if(ui.qmode==='ko')h+='<div style="text-align:center;margin:8px 0"><div class="big">'+esc(q.w.w)+'</div><button class="spk" data-a="qsay" aria-label="발음 듣기" style="margin-top:8px">'+SVG.spk+' 듣기</button></div>';
+  else h+='<div style="text-align:center;margin:8px 0"><button class="spk" data-a="qsay" aria-label="다시 듣기" style="font-size:20px;padding:12px 22px">'+SVG.spk+' 다시 듣기</button><div class="muted" style="margin-top:8px">들은 단어를 골라 보세요</div></div>';
+  h+=q.opts.map(function(o,i){var cls='opt';if(q.pick!==null){if(o.id===q.w.id)cls+=' ok';else if(i===q.pick)cls+=' no';}
+    return '<button class="'+cls+'" data-a="qpick" data-i="'+i+'"'+(q.pick!==null?' disabled':'')+'>'+esc(ui.qmode==='ko'?o.ko:o.w)+'</button>';}).join('');
+  if(q.pick!==null)h+='<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-a="qnext">다음 문제</button></div>';
+  return h+'</div>';
+}
+function render(){
+  $('tabs').innerHTML=TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'" class="'+(ui.tab===t[0]?'on':'')+'">'+'<span class="te">'+t[1]+'</span> '+t[2]+'</button>';}).join('');
+  var f={photo:vPhoto,cards:vCards,list:vList,quiz:vQuiz,test:vTest,set:vSet}[ui.tab];
+  var y=window.scrollY;$('view').innerHTML=f();window.scrollTo(0,y);
+}
+
+/* ---------- 이벤트 ---------- */
+function findW(id){return curSet().words.filter(function(w){return w.id===id;})[0];}
+function addWord(w,ko,syn,ant,extra){w=String(w||'').trim().toLowerCase();if(!w)return false;var s=curSet();if(s.words.some(function(x){return x.w===w;}))return false;s.words.push({id:uid(),w:w,ko:String(ko||'').trim(),def:'',ex:'',ph:'',audio:'',known:false,looked:false,u:Date.now(),syn:(syn||[]).slice(),ant:(ant||[]).slice()});
+  if(extra){var nw=s.words[s.words.length-1];Object.keys(extra).forEach(function(k){if(extra[k])nw[k]=extra[k];});if(nw.ko&&nw.ex)nw.looked=true;}return true;}
+document.addEventListener('click',function(e){
+  var tb=e.target.closest('[data-tab]');if(tb){ui.tab=tb.dataset.tab;ui.flip=false;render();return;}
+  var el=e.target.closest('[data-a]');if(!el)return;
+  var a=el.dataset.a,id=el.dataset.id,d=el.dataset.d,s=curSet();
+  if(a==='say'){e.stopPropagation();var w=findW(id);if(w)speak(w.w,0.9,w.audio);return;}
+  if(a==='slow'){e.stopPropagation();var w2=findW(id);if(w2)speak(w2.w,0.55,w2.audio);return;}
+  if(a==='sayex'){e.stopPropagation();var w3=findW(id);if(w3)speak(w3.ex,0.9);return;}
+  if(a==='flip'){ui.flip=!ui.flip;var fi=el;fi.classList.toggle('flip',ui.flip);return;}
+  if(a==='ocr'){runOcr();return;}
+  if(a==='rot'){rotateImg(+d);return;}
+  if(a==='mode'){var tt=$('txtIn');if(tt)ui.txt=tt.value;ui.mode=d;render();return;}
+  if(a==='txtgo'){runText();return;}
+  if(a==='cpprompt'){var pr='사진 속 영어 단어장 페이지를 읽어서 아래 형식의 글자로만 적어 주세요. 설명 없이, 단어마다 이렇게 적어 주세요.\n461 단어 [발음기호]\nn. 한글 뜻 ≡ 동의어\n영어 예문\n예문 번역\n⊕ 파생어 품사 뜻\n사진이 기울어져 있어도 바로 세워서 읽어 주세요. 잘려서 안 보이는 단어는 빼 주세요.';
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(pr).then(function(){toast('복사했어요. 클로드 채팅에 사진과 함께 붙여넣으세요');},function(){toast('복사하지 못했어요');});}else toast('복사하지 못했어요');return;}
+  if(a==='savekey'){var kv2=($('keyI').value||'').trim();try{localStorage.setItem(AKEY,kv2);toast(kv2?'키를 저장했어요':'키를 지웠어요');}catch(e6){toast('저장하지 못했어요');}return;}
+  if(a==='rawtoggle'){ui.rawOpen=!ui.rawOpen;render();return;}
+  if(a==='reparse'){var ta=$('raw');if(ta){ui.ocr=ta.value;ui.cands=parseText(ui.ocr);render();}return;}
+  if(a==='make'){var n=0;var mk=($('addDay')||{}).value||todayK();ui.addDay=mk;var ds=ensureDaySet(mk);DB.cur=ds.id;ds.nu=Date.now();s=ds;ui.cands.forEach(function(c){if(c.on&&addWord(c.w,c.ko,c.syn,c.ant,{ph:c.ph,pos:c.pos,ex:c.ex,exKo:c.exKo,rel:c.rel}))n++;});ui.cands=[];ui.img=null;ui.ocr='';save();render();toast(n+'개 단어를 추가했어요');fillAll();return;}
+  if(a==='fill'){fillAll();return;}
+  if(a==='addone'){var wv=$('addW').value,kv=$('addK').value;if(addWord(wv,kv)){save();render();toast('추가했어요');fillAll();}else toast('이미 있거나 비어 있어요');return;}
+  if(a==='deck'){ui.deck=d;ui.idx=0;ui.flip=false;render();return;}
+  if(a==='shuffle'){var ids=deckWords().map(function(w){return w.id;}).sort(function(){return Math.random()-0.5;});ui.order=ids;ui.idx=0;ui.flip=false;render();return;}
+  if(a==='prev'){ui.idx--;ui.flip=false;render();return;}
+  if(a==='next'){ui.idx++;ui.flip=false;render();return;}
+  if(a==='know'||a==='dont'){var kw=findW(id);if(kw){kw.known=(a==='know');kw.u=Date.now();save();}ui.flip=false;if(ui.deck==='left'&&a==='know'){}else ui.idx++;render();return;}
+  if(a==='today'){var tsd=daySet(todayK());if(!tsd){toast('오늘 단어장이 아직 없어요. 사진 탭에서 만들어 보세요');return;}DB.cur=tsd.id;ui.idx=0;ui.flip=false;ui.q=null;save();render();return;}
+  if(a==='newset'){var nm=prompt('새 단어장 이름');if(nm&&nm.trim()){var ns={id:uid(),name:nm.trim(),pid:DB.pid,words:[],nu:Date.now()};DB.sets.push(ns);DB.cur=ns.id;ui.idx=0;save();render();}return;}
+  if(a==='renset'){var rn=prompt('단어장 이름',s.name);if(rn&&rn.trim()){s.name=rn.trim();s.nu=Date.now();save();render();}return;}
+  if(a==='delset'){if(psets().length<2){toast('단어장은 최소 하나는 있어야 해요');return;}if(confirm('"'+s.name+'" 단어장과 단어 '+s.words.length+'개를 지울까요?')){snap();DB.del=DB.del||{};DB.del['s:'+s.id]=Date.now();DB.sets=DB.sets.filter(function(x){return x.id!==s.id;});DB.cur=psets()[0].id;save();render();}return;}
+  if(a==='del'){var dw=findW(id);if(dw&&confirm('"'+dw.w+'"를 지울까요?')){s.words=s.words.filter(function(x){return x.id!==id;});DB.del=DB.del||{};DB.del['w:'+id]=Date.now();save();render();}return;}
+  if(a==='edit'){ui.editId=id;render();return;}
+  if(a==='ecancel'){ui.editId=null;render();return;}
+  if(a==='esave'){var ew=findW(id);if(ew){var nw=$('eW').value.trim().toLowerCase();if(nw){ew.w=nw;ew.ko=$('eK').value.trim();ew.syn=wordsOf($('eS').value);ew.ant=wordsOf($('eA').value);ew.u=Date.now();}save();}ui.editId=null;render();return;}
+  if(a==='export'){var blob=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),an=document.createElement('a');an.href=u;an.download='words-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(an);an.click();setTimeout(function(){URL.revokeObjectURL(u);an.remove();},500);return;}
+  if(a==='sygen'){var ci=$('syCodeI');if(ci)ci.value=syRandCode();return;}
+  if(a==='syon'){var cv=($('syCodeI').value||'').trim();if(!/^[A-Za-z0-9]{12,48}$/.test(cv)){toast('코드는 영문과 숫자 12자 이상이어야 해요');return;}SY={code:cv,on:true,msg:'연결하는 중'};sySave();render();syncNow();return;}
+  if(a==='syoff'){SY.on=false;sySave();clearTimeout(syT);render();return;}
+  if(a==='sysync'){syncNow();return;}
+  if(a==='sycopy'){var cc=($('syCodeI').value||'').trim();if(!cc){toast('복사할 코드가 없어요');return;}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(cc).then(function(){toast('코드를 복사했어요');},function(){toast('복사하지 못했어요. 직접 적어 주세요');});}else toast('복사하지 못했어요. 직접 적어 주세요');return;}
+  if(a==='pickp'){DB.pid=id;DB.cur=null;curSet();ui.idx=0;ui.flip=false;ui.q=null;ui.order=null;saveLocal();render();return;}
+  if(a==='pemoedit'){ui.pEmoEdit=(ui.pEmoEdit===id?null:id);render();return;}
+  if(a==='pcat'){ui.pCat=id;render();return;}
+  if(a==='pico'){var pp=DB.profiles.filter(function(p){return p.id===ui.pEmoEdit;})[0];if(pp){pp.ico='m:'+el.dataset.i;pp.nu=Date.now();save();render();}return;}
+  if(a==='padd'){var pn=$('pNew'),nmv=pn?pn.value.trim():'';if(!nmv){toast('이름을 적어 주세요');return;}var np={id:uid(),name:nmv,ico:'m:'+Math.floor(Math.random()*24),nu:Date.now()};DB.profiles.push(np);DB.sets.push({id:uid(),name:'내 단어장',pid:np.id,words:[]});DB.pid=np.id;DB.cur=null;curSet();save();render();toast('프로필을 추가했어요');return;}
+  if(a==='pdel'){if(DB.profiles.length<2){toast('프로필은 최소 하나는 있어야 해요');return;}ui.delP=id;render();return;}
+  if(a==='pdelx'){ui.delP=null;render();return;}
+  if(a==='pdel2'){snap();DB.del=DB.del||{};var tnow=Date.now();DB.del['p:'+id]=tnow;DB.sets.filter(function(x){return x.pid===id;}).forEach(function(x){DB.del['s:'+x.id]=tnow;});DB.sets=DB.sets.filter(function(x){return x.pid!==id;});DB.profiles=DB.profiles.filter(function(p){return p.id!==id;});if(DB.pid===id){DB.pid=DB.profiles[0].id;DB.cur=null;}ui.delP=null;DB=norm(DB);save();render();return;}
+  if(a==='print'){if(!(ui.t&&ui.t.items&&ui.t.items.length)){toast('시험지에 넣을 단어가 없어요');return;}try{window.print();}catch(e5){toast('이 브라우저에서는 인쇄할 수 없어요');}return;}
+  if(a==='rebuild'){buildTest();render();return;}
+  if(a==='qmode'){ui.qmode=d;ui.q=null;render();return;}
+  if(a==='qsay'){if(ui.q)speak(ui.q.w.w,0.9,ui.q.w.audio);return;}
+  if(a==='qpick'){if(ui.q&&ui.q.pick===null){ui.q.pick=+el.dataset.i;ui.qTotal++;if(ui.q.opts[ui.q.pick].id===ui.q.w.id)ui.qScore++;render();}return;}
+  if(a==='qnext'){ui.q=null;render();return;}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='dayGo'){var gs=t.value&&daySet(t.value);if(!gs){toast(t.value?'그날 단어장이 없어요':'날짜를 골라 주세요');return;}DB.cur=gs.id;ui.idx=0;ui.flip=false;ui.q=null;save();render();return;}
+  if(t.id==='addDay'){ui.addDay=t.value;return;}
+  if(t.id==='setDate'){var cs=curSet();cs.date=t.value||'';cs.nu=Date.now();save();render();return;}
+  if(t.id==='setSel'){DB.cur=t.value;ui.idx=0;ui.flip=false;ui.q=null;save();render();return;}
+  if(t.dataset&&t.dataset.t){var tt=testOpts(),k=t.dataset.t;tt[k]=t.type==='checkbox'?t.checked:(t.type==='number'?(+t.value||0):t.value);buildTest();render();return;}
+  if(t.id==='korChk'){ui.kor=t.checked;return;}
+  if(t.dataset&&t.dataset.pn){var pr=DB.profiles.filter(function(p){return p.id===t.dataset.pn;})[0];if(pr&&t.value.trim()){pr.name=t.value.trim();pr.nu=Date.now();save();}else if(pr)t.value=pr.name;return;}
+  if(t.id==='file'){var f=t.files&&t.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){ui.img=rd.result;ui.cands=[];ui.ocr='';render();};rd.readAsDataURL(f);return;}
+  if(t.id==='imp'){var f2=t.files&&t.files[0];if(!f2)return;var r2=new FileReader();r2.onload=function(){try{var o=JSON.parse(r2.result);if(!valid(o))throw new Error('x');if(!confirm('가져오면 지금 단어장이 파일의 내용으로 바뀌어요. 계속할까요?'))return;snap();DB=norm(o);save();render();toast('백업을 불러왔어요');}catch(x){toast('단어 놀이터에서 내보낸 파일이 아니에요');}};r2.readAsText(f2);return;}
+  if(t.dataset&&t.dataset.f&&t.dataset.i!==undefined){var c=ui.cands[+t.dataset.i];if(!c)return;if(t.dataset.f==='on'){c.on=t.checked;render();}else c[t.dataset.f]=t.value;}
+});
+document.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.f&&t.dataset.i!==undefined&&t.dataset.f!=='on'){var c=ui.cands[+t.dataset.i];if(c)c[t.dataset.f]=t.value;}});
+document.addEventListener('keydown',function(e){if(ui.tab==='cards'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){var fi=document.querySelector('.fci');if(e.key===' '&&fi){e.preventDefault();fi.click();}else if(e.key==='ArrowRight'){ui.idx++;ui.flip=false;render();}else if(e.key==='ArrowLeft'){ui.idx--;ui.flip=false;render();}}});
+
+/* ---------- 다크 모드 ---------- */
+var tb=$('themeBtn');
+function paint(){var d=document.documentElement.getAttribute('data-theme')==='dark';tb.innerHTML=d?SVG.sun:SVG.moon;tb.setAttribute('aria-label',d?'라이트 모드로 전환':'다크 모드로 전환');}
+tb.addEventListener('click',function(){var d=document.documentElement.getAttribute('data-theme')==='dark',n=d?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('skyWordsTheme',n);}catch(e){}paint();});
+paint();(function(){var t0=daySet(todayK());if(t0)DB.cur=t0.id;})();render();if(syOk())syncNow();
+window.__W={merge:merge,norm:norm,syncNow:syncNow,SY:function(){return SY;},parseText:parseText,DB:function(){return DB;},ui:ui,render:render,addWord:addWord,lookup:lookup,fillAll:fillAll};
+})();
+</script>
+</body>
+</html>
