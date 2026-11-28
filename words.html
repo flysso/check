@@ -149,6 +149,7 @@
   @keyframes cbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
   @media (prefers-reduced-motion:reduce){#cheer .cb,#cheer svg{animation:none}}
   .hl{background:var(--mint-light);color:var(--sky-strong);font-weight:700;border-radius:5px;padding:0 3px;box-shadow:inset 0 -2px 0 var(--mint-strong);}
+  .qm .btn.sm{flex:1 1 0;padding:8px 4px;font-size:14px;white-space:nowrap;min-width:0;}
   .bxw{position:relative;}
   .spov{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent;cursor:text;z-index:2;}
   .bxs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0;}
@@ -814,7 +815,7 @@ CHEER_MORE.forEach(function(f){CHEER_CHARS.push(f);});
 function cBodyP(fill,extra,front){return '<path d="M19 62 Q8 50 12 38" fill="none"/><path d="M81 62 Q92 50 88 38" fill="none"/><g fill="'+fill+'"><ellipse cx="38" cy="91" rx="9" ry="5"/><ellipse cx="62" cy="91" rx="9" ry="5"/><ellipse cx="50" cy="62" rx="34" ry="28"/>'+extra+'</g><ellipse cx="50" cy="62" rx="32" ry="26" fill="'+fill+'" stroke="none"/>'+(front||'');}
 var lastCh=-1;
 function cheerChar(){var i=Math.floor(Math.random()*CHEER_CHARS.length);if(i===lastCh)i=(i+1)%CHEER_CHARS.length;lastCh=i;return CHEER_CHARS[i]();}
-var PRAISE=['{n} 최고야!','멋지다 {n}!','우와아 잘한다 {n}!','{n} 잘했어!','역시 {n}! 해냈구나!','{n}, 정말 대단해!','와, {n} 오늘도 해냈다!','{n} 너무 멋져! 짝짝짝!','한 걸음 더 갔네, {n}!','{n} 덕분에 오늘이 반짝반짝!','해낼 줄 알았어, {n}!','{n}, 하나씩 하니까 되지?','포기 안 한 {n}, 최고야!','{n} 힘내서 끝까지 했구나!','오늘의 영웅은 {n}!','{n}, 자랑스러워!','척척박사 {n}, 멋져!','{n}, 오늘도 쑥쑥 자라는 중!','{n}, 오늘도 멋지게 해냈네!','대박! {n} 진짜 잘한다!','{n}, 완전 멋진데?','박수 짝짝짝! {n} 최고!','{n} 해냈다! 야호!','{n}, 이 느낌 기억해!','어려워도 해냈구나, {n}!','{n}, 하나 더 끝! 쭉쭉 가보자!','{n} 오늘 컨디션 최고인데?','척 보면 척! {n} 대단해!','{n}, 꾸준한 네가 제일 멋져!','{n} 반짝반짝 빛나는 중!','{n}, 마음먹으니까 되네!','와우! {n} 별 다섯 개!','{n}, 오늘의 MVP는 너야!','{n} 해내는 모습 너무 멋져!','{n}, 작은 한 걸음이 큰 힘이 돼!','{n}, 네가 자랑스러워!','{n} 최고최고 완전 최고!','{n}, 다음 것도 할 수 있어!','잘했다 {n}! 오늘도 한 뼘 자랐네!','{n}, 끝까지 하는 모습 멋져!','{n} 파이팅! 이미 잘하고 있어!','우리 {n}, 정말 잘했어!','{n}, 시작이 반이라더니 다 했네!','{n} 오늘도 반짝! 별처럼 빛나!','{n}, 쉽지 않았는데 해냈구나!','{n} 천재인가? 너무 잘한다!','{n}, 한 번 더 박수 받아!','{n}, 오늘도 너를 응원해!','우리 보물 {n} 사랑해 💖','{n}, 엄마 아빠 마음속 1등이야 💕','{n} 태어나줘서 고마워 💗','세상에서 제일 소중한 {n} 💝','{n}, 오늘도 많이 많이 사랑해 💞','{n}이 있어서 우리 집이 환해져 🌟','{n}, 있는 그대로 사랑스러워 🥰','엄마 아빠는, 항상 {n} 편 💪💖','사랑하는 {n}, 정말 잘했어 💕','{n} 하트 한가득 보내요 💗💗💗','우리 {n}, 오늘도 꼬옥 안아주고 싶다 🤗','{n}, 네가 우리의 기쁨이야 💖','{n}, 하늘만큼 땅만큼 사랑해 💕','{n} 보고만 있어도 행복해 😊💗','우리 집 보석 {n}, 오늘도 반짝 ✨💖','{n}, 힘들어도 괜찮아 사랑이 있잖아 💞','{n}아, 너는 존재만으로 선물이야 🎁💕','{n}, 사랑해 사랑해 또 사랑해 💘','오늘도 해내느라 수고했어, 사랑해 {n} 💖','{n}, 넌 우리의 가장 큰 자랑이야 💝'];
+var PRAISE=['정답이야! {n} 최고야!','딩동댕! {n} 잘 맞혔어!','우와, 정답! {n} 대단해!','{n}, 이걸 맞히다니 멋지다!','정확해! {n} 단어 박사 같아!','{n}, 척척 맞히네! 짝짝짝!','역시 {n}! 정답이야!','와, 한 번에 맞혔다! {n} 천재야?','{n}, 이 단어 완벽하게 알고 있네!','정답! {n} 기억력 최고야!','맞았어요! {n} 정말 잘한다!','{n}, 이 문제 거뜬히 맞혔구나!','대박! {n} 정답이에요!','{n}, 단어 실력이 쑥쑥 늘고 있어!','딩동댕 정답! {n} 짱이야!','{n}, 헷갈리지 않고 잘 맞혔어!','멋져! {n} 이 단어는 이제 네 거야!','정답이야, {n}! 공부한 보람이 있네!','{n}, 한 문제 또 해결! 대단해!','빙고! {n} 정확하게 맞혔어!','{n}, 이걸 알다니 놀라워!','와아, 정답! {n} 눈이 반짝반짝!','{n}, 이 단어 이제 완전히 외웠네!','정말 잘했어, {n}! 정답이야!','{n}, 척 보면 척이네! 정답!','{n} 덕분에 정답이 반짝반짝 빛나!'];
 var lastPraise='',praiseT=null;
 var OOPS=['{n}, 괜찮아! 다시 해 보자','으앙 아쉬워… {n} 한 번만 더!','{n}, 틀려도 괜찮아. 다시 도전!','엉엉 아까워! {n} 할 수 있어','{n}, 울지 마. 다음엔 맞힐 거야','훌쩍… {n}, 우리 다시 해 볼까?','{n}, 실수해야 기억에 남아요'];
 function bubble(list,cry){
@@ -894,7 +895,7 @@ function spSubmit(){
 }
 function vQuiz(){
   var s=curSet(),h=setSelect();
-  h+='<div class="row" style="margin-bottom:10px"><button class="btn sm'+(ui.qmode==='ko'?'':' ghost')+'" data-a="qmode" data-d="ko">단어 보고 뜻 고르기</button><button class="btn sm'+(ui.qmode==='mean'?'':' ghost')+'" data-a="qmode" data-d="mean">뜻 보고 단어 고르기</button><button class="btn sm'+(ui.qmode==='ear'?'':' ghost')+'" data-a="qmode" data-d="ear">듣고 단어 고르기</button><button class="btn sm'+(ui.qmode==='spell'?'':' ghost')+'" data-a="qmode" data-d="spell">뜻 보고 스펠링 쓰기</button></div>';
+  h+='<div class="row qm" style="margin-bottom:10px;flex-wrap:nowrap;gap:6px"><button class="btn sm'+(ui.qmode==='ko'?'':' ghost')+'" data-a="qmode" data-d="ko">뜻 고르기</button><button class="btn sm'+(ui.qmode==='mean'?'':' ghost')+'" data-a="qmode" data-d="mean">단어 고르기</button><button class="btn sm'+(ui.qmode==='ear'?'':' ghost')+'" data-a="qmode" data-d="ear">듣고 고르기</button><button class="btn sm'+(ui.qmode==='spell'?'':' ghost')+'" data-a="qmode" data-d="spell">스펠링</button></div>';
   if(ui.qmode==='spell'){
     if(!ui.q)newQ();
     if(!ui.q&&ui.qFin)return h+qFinCard();
