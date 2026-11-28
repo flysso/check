@@ -973,6 +973,7 @@ function normalize(db){
   if(!db.cats.some(function(c){return c.id==='etc';}))db.cats.push({id:'etc',name:'기타',icon:'star',color:'gray'});
   db.settings=db.settings||{};if(db.settings.sound===undefined)db.settings.sound=true;if(db.settings.notify===undefined)db.settings.notify=false;if(db.settings.brk===undefined)db.settings.brk=false;
   ['routines','logs','rewards','redeemed','treasure','ddays','stickers','mydraw','oldr'].forEach(function(k){db[k]=db[k]||{};});
+  db.del=(db.del&&typeof db.del==='object'&&!Array.isArray(db.del))?db.del:{};
   db.notes=(db.notes&&typeof db.notes==='object')?db.notes:{};
   db.bonus=(db.bonus&&typeof db.bonus==='object'&&!Array.isArray(db.bonus))?db.bonus:{};
   db.profiles.forEach(function(p){
@@ -1002,17 +1003,16 @@ function normalize(db){
       db.routines[p.id].forEach(function(r){if(!r.from)r.from=CUT;});
       var LG2=db.logs[p.id];Object.keys(LG2).forEach(function(k){if(k<CUT)delete LG2[k];});
     });
-    db.cleanV=1;db.updated=Date.now();
+    db.cleanV=1;
   }
-  var healed=false,tdh=todayKey();
-  db.profiles.forEach(function(p){db.routines[p.id].forEach(function(r){if(!r.from){r.from=tdh;healed=true;}});});
-  if(healed)db.updated=Date.now();
+  var tdh=todayKey();
+  db.profiles.forEach(function(p){db.routines[p.id].forEach(function(r){if(!r.from){r.from=tdh;}});});
   if(!db.profiles.some(function(p){return p.id===db.cur;}))db.cur=db.profiles[0].id;
   return db;
 }
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
-var BKEY='skyRoutine.bak',BUILD='2026-11-28 b7';
+var BKEY='skyRoutine.bak',BUILD='2026-11-28 b8';
 function dbCnt(o){var n=0;try{(o.profiles||[]).forEach(function(p){n+=((o.routines&&o.routines[p.id])?Object.keys(o.routines[p.id]).length:0)+((o.logs&&o.logs[p.id])?Object.keys(o.logs[p.id]).length:0);});}catch(e){}return n;}
 function bkRead(){try{var a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
 function bkSnap(why,force,src){try{src=src||DB;var c=dbCnt(src);if(!c)return;var s=JSON.stringify(src);if(s.length>1500000)return;var a=bkRead(),last=a[0],key=s.replace(/"updated":\d+/,''),h=0,i;for(i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=key.length+':'+h;
@@ -1043,38 +1043,62 @@ function syErr(e,what){
   if(/http 423|http 5/.test(m))return what+'못했어요: Firebase 서버 오류예요 ('+m+')';
   return what+'못했어요: 이 화면에서 인터넷 연결이 막혀 있어요 (앱 안 미리보기가 아니라 크롬·사파리에서 파일을 직접 열어 주세요)';
 }
-var syGuarded=false;
-function syPush(){
-  if(!syOk()||typeof fetch!=='function')return;
-  if(!syGuarded){
-    /* 이 기기가 서버보다 기록이 훨씬 적으면 덮어쓰지 않는다 */
-    fetch(syUrl()).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(r){
-      if(r&&validDB(r)&&dbCnt(r)>dbCnt(DB)*2+5){bkSnap('서버 기록 보관',true,r);syStat('서버에 기록이 더 많아서 덮어쓰지 않았어요. 설정의 자동 백업에서 서버 기록을 복구할 수 있어요',true);syGuarded=false;return;}
-      syGuarded=true;syPush();
-    }).catch(function(e){syStat(syErr(e,'저장하지 '),true);});
-    return;
-  }
-  fetch(syUrl(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(DB)}).then(function(r){
-    if(!r.ok)throw new Error('http '+r.status);syStat('연동 중 · 저장 '+syTime());
-  }).catch(function(e){syStat(syErr(e,'저장하지 '),true);});
+/* 기기끼리 합치기: 통째로 덮어쓰지 않고 서로의 기록을 합친다 */
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function cj(o){if(o===null||typeof o!=='object')return JSON.stringify(o===undefined?null:o);if(Array.isArray(o))return '['+o.map(cj).join(',')+']';return '{'+Object.keys(o).sort().map(function(k){return JSON.stringify(k)+':'+cj(o[k]);}).join(',')+'}';}
+function core(o){var c=clone(o);delete c.updated;delete c.cur;return cj(c);}
+function isObj(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
+function isEmp(v){return v==null||v===''||(Array.isArray(v)?!v.length:(typeof v==='object'?!Object.keys(v).length:false));}
+function dmerge(n,o){
+  if(isObj(n)&&isObj(o)){var r={};Object.keys(n).forEach(function(k){r[k]=(k in o)?dmerge(n[k],o[k]):n[k];});Object.keys(o).forEach(function(k){if(!(k in r))r[k]=o[k];});return r;}
+  return (isEmp(n)&&!isEmp(o))?o:n;
 }
-function syBusyUi(){var a=document.activeElement;return !!ui.modal||(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'));}
-function syPull(force){
-  if(!syOk()||syBusy||typeof fetch!=='function')return;
+function mergeDB(a,b){
+  a=clone(a);b=clone(b);
+  var an=(+a.updated||0)>=(+b.updated||0),N=an?a:b,O=an?b:a,out={},del={};
+  [O.del,N.del].forEach(function(d){Object.keys(d||{}).forEach(function(k){del[k]=Math.max(del[k]||0,+d[k]||0);});});
+  var SK={profiles:1,routines:1,oldr:1,logs:1,del:1,updated:1,cur:1};
+  Object.keys(O).concat(Object.keys(N)).forEach(function(k){if(SK[k]||(k in out))return;out[k]=dmerge(N[k],O[k]);});
+  var seen={},pl=[];N.profiles.concat(O.profiles).forEach(function(p){if(p&&!seen[p.id]&&!del['p:'+p.id]){seen[p.id]=1;pl.push(p);}});
+  if(!pl.length)pl=N.profiles.slice();
+  out.profiles=pl;out.routines={};out.oldr={};out.logs={};
+  pl.forEach(function(p){var id=p.id;
+    var os={},ol=[];(((N.oldr||{})[id])||[]).concat(((O.oldr||{})[id])||[]).forEach(function(r){if(r&&r.id&&!os[r.id]){os[r.id]=1;ol.push(r);}});
+    var rs={},rl=[];(((N.routines||{})[id])||[]).concat(((O.routines||{})[id])||[]).forEach(function(r){if(!r||!r.id||rs[r.id]||os[r.id]||del['r:'+r.id])return;rs[r.id]=1;rl.push(r);});
+    out.oldr[id]=ol;out.routines[id]=rl;
+    var ln=((N.logs||{})[id])||{},lo=((O.logs||{})[id])||{},lm={};Object.keys(lo).forEach(function(k){lm[k]=lo[k];});Object.keys(ln).forEach(function(k){lm[k]=ln[k];});out.logs[id]=lm;
+  });
+  out.del=del;out.updated=Math.max(+a.updated||0,+b.updated||0);out.cur=a.cur;
+  out.cleanV=Math.max(+a.cleanV||0,+b.cleanV||0);out.sampleV=Math.max(+a.sampleV||0,+b.sampleV||0);
+  return normalize(out);
+}
+function syPersist(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
+function syPut(m,tag){
+  fetch(syUrl(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).then(function(r){
+    syBusy=false;if(!r.ok)throw new Error('http '+r.status);syStat('연동 중 · '+tag+syTime());
+    if(syAgain){syAgain=false;setTimeout(function(){syRun(false);},50);}
+  }).catch(function(e){syBusy=false;syStat(syErr(e,'저장하지 '),true);});
+}
+function syPush(){syRun(false);}
+function syPull(force){syRun(!!force);}
+var syAgain=false;
+function syRun(force){
+  if(!syOk()||typeof fetch!=='function')return;
+  if(syBusy){syAgain=true;return;}
   syBusy=true;
   fetch(syUrl()).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(r){
-    syBusy=false;
-    if(!r){syPush();return;}
-    if(!validDB(r)){syStat('서버 기록 형식이 달라요',true);return;}
-    var ru=+r.updated||0,lu=+DB.updated||0;
-    if(force||ru>lu){
-      if(syBusyUi()&&!force){return;}
-      bkSnap('받아오기 전',true);DB=normalize(r);try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}
-      ui.timerKey=null;try{render();}catch(e2){syStat('받아온 기록을 화면에 그리지 못했어요',true);return;}syStat('연동 중 · 받아옴 '+syTime());
-    }else if(ru<lu){syPush();}
-    else syStat('연동 중 · 최신 상태 '+syTime());
+    if(!r){syPut(DB,'저장 ');return;}
+    if(!validDB(r)){syBusy=false;syStat('서버 기록 형식이 달라요',true);return;}
+    r=normalize(r);
+    if(!force&&syBusyUi()){syBusy=false;return;}
+    if(force&&!dbCnt(DB)){bkSnap('받아오기 전',true);DB=r;syPersist();ui.timerKey=null;syBusy=false;try{render();}catch(e0){}syStat('연동 중 · 받아옴 '+syTime());return;}
+    var m=mergeDB(DB,r),cl=core(m)!==core(DB),cr=core(m)!==core(r);
+    if(cl){bkSnap('합치기 전',true);bkSnap('서버 기록',false,r);DB=m;syPersist();ui.timerKey=null;try{render();}catch(e2){syStat('받아온 기록을 화면에 그리지 못했어요',true);}}
+    if(cr){syPut(m,cl?'합침 ':'저장 ');}
+    else{syBusy=false;syStat('연동 중 · 최신 상태 '+syTime());if(syAgain){syAgain=false;setTimeout(function(){syRun(false);},50);}}
   }).catch(function(e){syBusy=false;syStat(syErr(e,'연결하지 '),true);});
 }
+function syBusyUi(){var a=document.activeElement;return !!ui.modal||(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'));}
 function syRandCode(){var a=new Uint8Array(20),s='',C='abcdefghijkmnpqrstuvwxyz23456789',i;try{crypto.getRandomValues(a);}catch(e){for(i=0;i<20;i++)a[i]=Math.floor(Math.random()*256);}for(i=0;i<20;i++)s+=C[a[i]%C.length];return s;}
 var DB=load();
 var ui={tab:'today',noteOpen:false,noteDraft:'',modal:null,timerKey:null,menuKey:null,formCat:'subj',xCat:'subj',newIcon:'pencil',newColor:'sky',colorEdit:null,date:todayKey(),rwDay:new Date().getDay(),editId:null,formDays:[new Date().getDay()],statWeek:0,confirmReset:false,doneOpen:false,doneSort:'wd',delKey:null,confirmClear:false,rwEmoji:'🎁',pEmo:null,pEmoEdit:null,sort:'def',sortDir:1,confirmDel:null,pendingImport:null};
@@ -1099,7 +1123,7 @@ function tasksFor(pid,key){
 }
 function findRoutine(pid,id){return (DB.routines[pid]||[]).filter(function(x){return x.id===id;})[0]||((DB.oldr&&DB.oldr[pid])||[]).filter(function(x){return x.id===id;})[0]||null;}
 function retireRoutine(pid,r){DB.oldr=DB.oldr||{};var o=JSON.parse(JSON.stringify(r));o.to=addDays(todayKey(),-1);(DB.oldr[pid]=DB.oldr[pid]||[]).push(o);}
-function removeRoutine(pid,id){var r=(DB.routines[pid]||[]).filter(function(x){return x.id===id;})[0];if(!r)return;var td=todayKey();if(!(r.from&&r.from>=td))retireRoutine(pid,r);DB.routines[pid]=DB.routines[pid].filter(function(x){return x.id!==id;});}
+function removeRoutine(pid,id){var r=(DB.routines[pid]||[]).filter(function(x){return x.id===id;})[0];if(!r)return;var td=todayKey();if(!(r.from&&r.from>=td))retireRoutine(pid,r);DB.routines[pid]=DB.routines[pid].filter(function(x){return x.id!==id;});DB.del=DB.del||{};DB.del['r:'+id]=Date.now();}
 function editRoutine(pid,r,ch){
   var td=todayKey(),changed=Object.keys(ch).some(function(k){return JSON.stringify(r[k])!==JSON.stringify(ch[k]);});
   if(changed&&!(r.from&&r.from>=td)){
@@ -2335,7 +2359,7 @@ document.addEventListener('click',function(e){
   else if(a==='delprof'){if(DB.profiles.length<2){toast('프로필은 하나 이상 있어야 해요');return;}ui.confirmDel=id;render();}
   else if(a==='delprofx'){ui.confirmDel=null;render();}
   else if(a==='delprof2'){
-    DB.profiles=DB.profiles.filter(function(p){return p.id!==id;});
+    DB.profiles=DB.profiles.filter(function(p){return p.id!==id;});DB.del=DB.del||{};DB.del['p:'+id]=Date.now();
     ['routines','logs','rewards','redeemed','treasure'].forEach(function(m){delete DB[m][id];});
     ui.confirmDel=null;normalize(DB);save();render();toast('프로필을 지웠어요');
   }
