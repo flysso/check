@@ -94,6 +94,11 @@
   .hl{color:var(--sky-strong);}
   .muted{color:var(--text-soft);font-size:13px;}
   .err{font-size:12.5px;color:var(--danger);min-height:18px;margin:6px 0 0;}
+  .say-lbl{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-soft);margin:12px 0 6px;}
+  .say-bub{background:var(--sky-light);border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.5;white-space:pre-wrap;word-break:break-all;}
+  .say-bub.say-empty{color:var(--text-soft);font-size:14px;}
+  .say-row{display:flex;gap:8px;align-items:flex-end;}
+  .say-row textarea{flex:1;min-width:0;font-family:inherit;font-size:15px;line-height:1.4;border:1.5px solid var(--border);border-radius:14px;padding:9px 12px;background:var(--card-bg);color:var(--text);resize:none;height:56px;}
   .card.notecard{padding:0;overflow:hidden;}
   .notehd{width:100%;display:flex;align-items:center;gap:8px;background:none;border:none;font-family:inherit;font-size:18px;color:var(--text);padding:14px 18px;cursor:pointer;text-align:left;}
   .notehd .nb{background:var(--sky-light);color:var(--sky-strong);font-size:12.5px;border-radius:999px;padding:1px 9px;}
@@ -312,6 +317,10 @@
   .chip.cc.on{background:var(--ld);color:#fff;border-color:var(--ld);box-shadow:0 2px 0 rgba(0,0,0,.18);}
   .chip.rec{background:var(--card-bg);}
   .chip.rec{display:inline-flex;align-items:center;gap:4px;}
+  .recw{position:relative;display:inline-flex;}
+  .recw .chip.rec{padding-right:22px;}
+  .recx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:16px;height:16px;line-height:14px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text-soft);font-size:13px;cursor:pointer;opacity:.7;font-family:inherit;}
+  .recx:active{background:var(--border-strong);}
   .chip.rec .lbtag{margin-right:2px;}
   .sysmsg{font-size:13.5px;color:var(--mint-strong);margin:10px 0 6px;min-height:20px;}
   .sysmsg.bad{color:var(--danger);}
@@ -482,6 +491,9 @@
   .titem .tc{width:46px;height:46px;border-radius:50%;background:var(--card-bg);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--text-faint);}
   .titem.got .tc{width:68px;height:68px;border-radius:16px;background:var(--card-bg);}
   .titem.got{color:var(--text);}
+  .titem .tdt{font-size:11px;color:var(--text-soft);line-height:1.2;cursor:pointer;padding:3px 6px;border-radius:999px;}
+  .titem .tdt.no{background:var(--sky-light);}
+  .dexde{background:var(--sky-light);border-radius:14px;padding:12px;margin:0 0 10px;}
   .titem{position:relative;border:none;font-family:inherit;width:100%;}
   .titem.rare{background:var(--sky-light);}
   .titem.spec{background:var(--warning-light);}
@@ -492,7 +504,10 @@
   .titem.uncommon{background:#e3f3e6;} .titem.uncommon .tn2{color:#2f7d46;}
   .titem.rare2{background:#dcecff;} .titem.rare2 .tn2{color:#2563b8;}
   .titem.epic{background:#eadcff;} .titem.epic .tn2{color:#7a3fc4;}
-  .titem.legend{background:linear-gradient(135deg,#fff2c2,#ffd9ec,#d6ecff);box-shadow:0 0 0 2px #f2c14e inset;} .titem.legend .tn2{color:#b8860b;}
+  .titem.legend{background:linear-gradient(135deg,#fff2c2,#ffd9ec,#d6ecff);box-shadow:0 0 0 3px #f2b705 inset,0 0 16px 2px rgba(255,190,0,.75);animation:lgGlow 2.2s ease-in-out infinite;} .titem.legend .tn2{color:#b8860b;}
+  .titem.myth{background:#ffdcb4;} .titem.myth .tn2{color:#b25a00;}
+  @keyframes lgGlow{0%,100%{box-shadow:0 0 0 3px #f2b705 inset,0 0 10px 1px rgba(255,190,0,.55);}50%{box-shadow:0 0 0 3px #ffd54a inset,0 0 22px 5px rgba(255,200,0,.95);}}
+  @keyframes lgShine{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}
   @keyframes aur{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
   @keyframes twk{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -501,7 +516,7 @@
   .rays{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite;}
   @media (prefers-reduced-motion:reduce){.aura,.spk,.rays{animation:none;}}
   .rtag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;line-height:1.5;}
-  .rtag.r-norm{background:#eef2f5;color:#667} .rtag.r-uncommon{background:#cfeBd5;color:#2f7d46} .rtag.r-rare2{background:#c6e0ff;color:#2563b8} .rtag.r-epic{background:#dcc8ff;color:#7a3fc4} .rtag.r-legend{background:#ffe08a;color:#8a6200}
+  .rtag.r-norm{background:#eef2f5;color:#667} .rtag.r-uncommon{background:#cfeBd5;color:#2f7d46} .rtag.r-rare2{background:#c6e0ff;color:#2563b8} .rtag.r-epic{background:#dcc8ff;color:#7a3fc4} .rtag.r-legend{background:linear-gradient(90deg,#ffb300,#fff0a0,#ffb300,#fff0a0,#ffb300);background-size:200% 100%;animation:lgShine 2.4s linear infinite;color:#6b4500;font-weight:800;box-shadow:0 0 6px rgba(255,190,0,.9);} .rtag.r-myth{background:#ffc48a;color:#8a3d00}
   .titem.got.hv{cursor:pointer;} .titem .hvb{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--card-bg);color:var(--text-soft);}
   .titem.got.hv .hvb.ok{background:#ffe9a8;color:#8a6200;} .titem.got.hv:active{transform:scale(.96);}
   .bonusbox{background:var(--warning-light);border:1px solid var(--border);border-radius:14px;padding:10px 14px;margin:0 0 12px;}
@@ -661,12 +676,16 @@ var TREASURE={
  plant:{name:'식물 키우기',noun:'식물',ico:'🌱',items:[['새싹','🌱'],['풀잎','🌿'],['클로버','🍀'],['벚꽃','🌸'],['해바라기','🌻'],['튤립','🌷'],['선인장','🌵'],['화분','🪴'],['나무','🌳'],['버섯','🍄'],['데이지','🌼'],['장미','🌹'],['히비스커스','🌺'],['꽃다발','💐'],['토끼풀','☘️'],['전나무','🌲'],['야자수','🌴'],['대나무','🎋'],['단풍나무','🍁'],['벼','🌾'],['잎사귀','🍃'],['크리스마스트리','🎄'],['딸기','🍓'],['토마토','🍅'],['당근','🥕'],['옥수수','🌽'],['브로콜리','🥦'],['사과','🍎'],['청사과','🍏'],['귤','🍊'],['레몬','🍋'],['포도','🍇'],['복숭아','🍑'],['체리','🍒'],['키위','🥝'],['수박','🍉'],['멜론','🍈'],['파인애플','🍍'],['바나나','🍌'],['배','🍐'],['코코넛','🥥'],['밤','🌰'],['감자','🥔'],['고구마','🍠'],['호박','🎃'],['가지','🍆'],['고추','🌶️'],['아보카도','🥑'],['팬지','🌸',['#8e5bd0','#ffd54a',5,'r']],['코스모스','🌸',['#f26ea0','#ffd54a',8,'p']],['국화','🌸',['#ffc83d','#b8741a',14,'p']],['백합','🌸',['#ffffff','#f0a030',6,'p']],['수선화','🌸',['#ffe14d','#ff9f1c',6,'r']],['동백','🌸',['#e63950','#ffd54a',5,'r']],['모란','🌸',['#ff7fb0','#ffd54a',8,'r']],['작약','🌸',['#ffa6c8','#ffe08a',10,'r']],['프리지아','🌸',['#ffd23f','#fff3b0',6,'p']],['채송화','🌸',['#ff5d8f','#ffd54a',5,'r']],['봉선화','🌸',['#ff8fb1','#ffe28a',5,'r']],['제비꽃','🌸',['#7b6fd6','#ffe66d',5,'r']],['철쭉','🌸',['#ff6fa5','#ffd54a',5,'r']],['진달래','🌸',['#f58fd1','#ffd54a',5,'r']],['개나리','🌸',['#ffe030','#e8a700',4,'p']],['목련','🌸',['#fff1f6','#f4b7cf',6,'p']],['무궁화','🌸',['#ff8ad8','#c2185b',5,'r']],['나팔꽃','🌸',['#5b8def','#ffffff',5,'r']],['수국','🌸',['#7fb2f0','#c9e0ff',8,'r']],['카네이션','🌸',['#ff4f6d','#ffd0d8',12,'r']],['달리아','🌸',['#ff7a45','#ffd54a',12,'p']],['아네모네','🌸',['#d1478f','#2b1b3a',6,'r']],['해당화','🌸',['#ff4d7d','#ffd54a',5,'r']],['능소화','🌸',['#ff9a3c','#ffd54a',5,'r']],['라일락','🌸',['#b79cf0','#e5d8ff',4,'r']],['안개꽃','🌸',['#ffffff','#ffe28a',5,'r']],['물망초','🌸',['#6ec6ff','#ffe66d',5,'r']],['금잔화','🌸',['#ffa51f','#8a5200',12,'p']],['백일홍','🌸',['#ff5f7e','#ffd54a',14,'p']],['도라지','🌸',['#7a64e6','#ffffff',5,'p']],['복수초','🌸',['#ffd400','#ffa000',10,'p']],['매발톱','🌸',['#9a7bd6','#ffffff',5,'p']],['접시꽃','🌸',['#ff7aa8','#ffe28a',5,'r']],['금낭화','🌸',['#ff6f9c','#ffffff',4,'r']],['양귀비','🌸',['#ff3b30','#2b1b1b',5,'r']],['거베라','🌸',['#ff5252','#5d4037',14,'p']],['리시안셔스','🌸',['#c792ea','#ffffff',6,'r']],['라넌큘러스','🌸',['#ff9aa2','#ffe3b3',10,'r']],['스위트피','🌸',['#f78fb3','#ffffff',5,'r']],['페튜니아','🌸',['#d946ef','#fff6a0',5,'r']],['베고니아','🌸',['#ff6b6b','#ffd54a',4,'r']],['제라늄','🌸',['#ff4d4d','#ffd54a',5,'r']],['앵초','🌸',['#f06292','#fff59d',5,'r']],['꽃창포','🌸',['#6a5acd','#ffd54a',6,'p']],['붓꽃','🌸',['#4b61d1','#ffd54a',6,'p']],['글라디올러스','🌸',['#ff6e40','#ffe0b2',6,'p']],['히아신스','🌸',['#7e57c2','#ffffff',6,'p']],['크로커스','🌸',['#b388ff','#ffb300',6,'p']],['은방울꽃','🌸',['#ffffff','#e8f5e9',6,'r']],['메리골드','🌸',['#ff9800','#bf360c',16,'p']],['카모마일','🌸',['#ffffff','#ffd54a',12,'p']],['클레마티스','🌸',['#9575cd','#ffffff',6,'p']]]}
 };
 var T_ORDER=['plant'];
+TREASURE.plant.items.push(['아이폰','🌸']);
+for(var _si=0;_si<6;_si++)TREASURE.plant.items.push(['스톤'+_si,'🌸']);
+TREASURE.plant.items.push(['샤프','🌸']);
+for(var _sk=0;_sk<8;_sk++)TREASURE.plant.items.push(['새꽃'+_sk,'🌸']);
 var PLANT_N=TREASURE.plant.items.length;
-var FUNNY={"새싹": "새싹이 방귀뿡", "풀잎": "풀잎 낮잠러", "클로버": "황금 네잎클로버꽃", "벚꽃": "벚꽃엔딩 방해꾼", "해바라기": "해바라기 눈치왕", "튤립": "튤립 뽀뽀쟁이", "선인장": "따끔 선인장씨", "화분": "화분 속 비밀기지", "나무": "나무늘보 나무", "버섯": "버섯 집사", "데이지": "데이지 깜짝이야", "장미": "장미 가시 투덜이", "히비스커스": "히비스커스 꿀꺽", "꽃다발": "꽃다발 택배왔다", "토끼풀": "토끼풀 토끼 간식", "전나무": "전나무 크리스마스 대기", "야자수": "야자수 슬리퍼", "대나무": "대나무 쭉쭉이", "단풍나무": "단풍 이불", "벼": "벼 밥이 되는 중", "잎사귀": "잎사귀 부채", "크리스마스트리": "트리 반짝이 도둑", "딸기": "딸기 얼굴빨개", "토마토": "토마토 토마토마토", "당근": "당근 토끼 습격", "옥수수": "옥수수 수염 아저씨", "브로콜리": "브로콜리 미니 나무", "사과": "사과 한입만", "청사과": "청사과 신맛 깜짝", "귤": "귤 손톱 까먹기", "레몬": "레몬 시큼 찡그림", "포도": "포도 알알이 수다", "복숭아": "복숭아 엉덩이", "체리": "체리 쌍둥이 귀걸이", "키위": "키위 털북숭이", "수박": "수박 쩍 소리", "멜론": "멜론 그물 모자", "파인애플": "파인애플 헤어스타일", "바나나": "바나나 미끄덩", "코코넛": "코코넛 박치기", "배": "배 시원 아삭", "밤": "밤송이 따끔 인사", "감자": "감자 울퉁불퉁 얼굴", "고구마": "고구마 방귀 대장", "호박": "호박 마차 시험중", "가지": "가지 보라 보라", "고추": "고추 매워서 눈물", "아보카도": "아보카도 씨앗 한 방", "팬지": "팬지 얼굴 찡그림", "코스모스": "코스모스 흔들흔들", "국화": "국화 향기 할아버지", "백합": "백합 하얀 나팔", "수선화": "수선화 거울 보는 중", "동백": "동백 툭 떨어짐", "모란": "모란 부잣집 꽃", "작약": "작약 수줍음 폭발", "프리지아": "프리지아 노랑 병아리", "채송화": "채송화 땅바닥 친구", "봉선화": "봉선화 손톱 염색", "제비꽃": "제비꽃 제비 아님", "철쭉": "철쭉 산 불났다", "진달래": "진달래 먹어도 되나", "개나리": "개나리 노랑 병아리떼", "목련": "목련 솜털 아기", "무궁화": "무궁화 끝없이 피는 중", "나팔꽃": "나팔꽃 아침 방송", "수국": "수국 색깔 변덕쟁이", "카네이션": "카네이션 어버이날 알바", "달리아": "달리아 빙글빙글", "아네모네": "아네모네 눈동자 반짝", "해당화": "해당화 바닷가 수다쟁이", "능소화": "능소화 담벼락 등반가", "라일락": "라일락 향기 폭탄", "안개꽃": "안개꽃 솜사탕 폭탄", "물망초": "물망초 나 잊지마", "금잔화": "금잔화 노랑 동전", "백일홍": "백일홍 백일동안 버팀", "도라지": "도라지 쓴맛 대장", "복수초": "복수초 눈 속 얼음땡", "매발톱": "매발톱 꽃인데 매", "접시꽃": "접시꽃 접시 아님", "금낭화": "금낭화 복주머니 두둑", "양귀비": "양귀비 눈 스르르", "거베라": "거베라 해님 닮은꼴", "리시안셔스": "리시안셔스 이름이 너무 김", "라넌큘러스": "라넌큘러스 겹겹 양파", "스위트피": "스위트피 달콤 완두", "페튜니아": "페튜니아 팔랑 치마", "베고니아": "베고니아 반들반들", "제라늄": "제라늄 향기 방패", "앵초": "앵초 봄 알림이", "꽃창포": "꽃창포 단오 머리감기", "붓꽃": "붓꽃 붓 들고 나옴", "글라디올러스": "글라디올러스 칼 든 꽃", "히아신스": "히아신스 향기 뿜뿜", "크로커스": "크로커스 눈 뚫고 나옴", "은방울꽃": "은방울꽃 딸랑딸랑", "메리골드": "메리골드 노랑 해바라기 동생", "카모마일": "카모마일 잠 오는 차", "클레마티스": "클레마티스 덩굴 수다쟁이"};
+var FUNNY={"새싹": "새싹이 방귀뿡", "풀잎": "풀잎 낮잠러", "클로버": "황금 네잎클로버꽃", "벚꽃": "벚꽃엔딩 방해꾼", "해바라기": "해바라기 눈치왕", "튤립": "튤립 뽀뽀쟁이", "선인장": "따끔 선인장씨", "화분": "화분 속 비밀기지", "나무": "나무늘보 나무", "버섯": "버섯 집사", "데이지": "데이지 깜짝이야", "장미": "장미 가시 투덜이", "히비스커스": "히비스커스 꿀꺽", "꽃다발": "꽃다발 택배왔다", "토끼풀": "토끼풀 토끼 간식", "전나무": "전나무 크리스마스 대기", "야자수": "야자수 슬리퍼", "대나무": "대나무 쭉쭉이", "단풍나무": "단풍 이불", "벼": "벼 밥이 되는 중", "잎사귀": "잎사귀 부채", "크리스마스트리": "트리 반짝이 도둑", "딸기": "딸기 얼굴빨개", "토마토": "토마토 토마토마토", "당근": "당근 토끼 습격", "옥수수": "옥수수 수염 아저씨", "브로콜리": "브로콜리 미니 나무", "사과": "사과 한입만", "청사과": "청사과 신맛 깜짝", "귤": "귤 손톱 까먹기", "레몬": "레몬 시큼 찡그림", "포도": "포도 알알이 수다", "복숭아": "복숭아 엉덩이", "체리": "체리 쌍둥이 귀걸이", "키위": "키위 털북숭이", "수박": "수박 쩍 소리", "멜론": "멜론 그물 모자", "파인애플": "파인애플 헤어스타일", "바나나": "바나나 미끄덩", "코코넛": "코코넛 박치기", "배": "배 시원 아삭", "밤": "밤송이 따끔 인사", "감자": "감자 울퉁불퉁 얼굴", "고구마": "고구마 방귀 대장", "호박": "호박 마차 시험중", "가지": "가지 보라 보라", "고추": "고추 매워서 눈물", "아보카도": "아보카도 씨앗 한 방", "팬지": "팬지 얼굴 찡그림", "코스모스": "코스모스 흔들흔들", "국화": "국화 향기 할아버지", "백합": "백합 하얀 나팔", "수선화": "반짝 수선화", "동백": "동백 툭 떨어짐", "모란": "모란 부잣집 꽃", "작약": "작약 수줍음 폭발", "프리지아": "프리지아 노랑 병아리", "채송화": "채송화 땅바닥 친구", "봉선화": "봉선화 손톱 염색", "제비꽃": "제비꽃 제비 아님", "철쭉": "철쭉 산 불났다", "진달래": "진달래 먹어도 되나", "개나리": "개나리 노랑 병아리떼", "목련": "목련 솜털 아기", "무궁화": "무궁화 끝없이 피는 중", "나팔꽃": "뿌우 나팔꽃", "수국": "알록 수국", "카네이션": "고마워 카네이션", "달리아": "달리아 빙글빙글", "아네모네": "아네모네 눈동자 반짝", "해당화": "해당화 바닷가 수다쟁이", "능소화": "능소화 담벼락 등반가", "라일락": "라일락 향기 폭탄", "안개꽃": "안개꽃 솜사탕 폭탄", "물망초": "물망초 나 잊지마", "금잔화": "금잔화 노랑 동전", "백일홍": "오래오래 백일홍", "도라지": "쌉싸 도라지", "복수초": "복수초 눈 속 얼음땡", "매발톱": "날카 매발톱", "접시꽃": "접시꽃 접시 아님", "금낭화": "금낭화 복주머니 두둑", "양귀비": "양귀비 눈 스르르", "거베라": "거베라 해님 닮은꼴", "리시안셔스": "리시안셔스 이름이 너무 김", "라넌큘러스": "라넌큘러스 겹겹 양파", "스위트피": "스위트피 달콤 완두", "페튜니아": "페튜니아 팔랑 치마", "베고니아": "베고니아 반들반들", "제라늄": "제라늄 향기 방패", "앵초": "앵초 봄 알림이", "꽃창포": "꽃창포 단오 머리감기", "붓꽃": "붓꽃 붓 들고 나옴", "글라디올러스": "글라디올러스 칼 든 꽃", "히아신스": "히아신스 향기 뿜뿜", "크로커스": "쏙쏙 크로커스", "은방울꽃": "은방울꽃 딸랑딸랑", "메리골드": "메리골드 노랑 해바라기 동생", "카모마일": "카모마일 잠 오는 차", "클레마티스": "클레마티스 덩굴 수다쟁이"};
 TREASURE.plant.items.forEach(function(it){it.orig=it[0];if(FUNNY[it[0]])it[0]=FUNNY[it[0]];});
 function starP(cx,cy,r){return '<path d="M'+cx+' '+(cy-r)+' Q'+cx+' '+cy+' '+(cx+r)+' '+cy+' Q'+cx+' '+cy+' '+cx+' '+(cy+r)+' Q'+cx+' '+cy+' '+(cx-r)+' '+cy+' Q'+cx+' '+cy+' '+cx+' '+(cy-r)+'Z"/>';}
 function auraSvg(tier){
-  var T={uncommon:{c:'#5fd68a',l:'#eafff1',r:44,st:3,rays:0,col:['#bff5cf','#7be8a2']},rare2:{c:'#4aa3ff',l:'#e6f2ff',r:50,st:5,rays:8,col:['#9fd0ff','#6fb4ff']},epic:{c:'#a06bff',l:'#f3e8ff',r:56,st:7,rays:12,col:['#d6b8ff','#ffd2f0','#ffe27a']},legend:{c:'#ffc400',l:'#fff6cf',r:58,st:8,rays:12,col:['#ffd54a','#ff9ecb','#8fd3ff']}}[tier];
+  var T={uncommon:{c:'#5fd68a',l:'#eafff1',r:44,st:3,rays:0,col:['#bff5cf','#7be8a2']},rare2:{c:'#4aa3ff',l:'#e6f2ff',r:50,st:5,rays:8,col:['#9fd0ff','#6fb4ff']},epic:{c:'#a06bff',l:'#f3e8ff',r:56,st:7,rays:12,col:['#d6b8ff','#ffd2f0','#ffe27a']},legend:{c:'#ffc400',l:'#fff6cf',r:58,st:8,rays:12,col:['#ffd54a','#ff9ecb','#8fd3ff']},myth:{c:'#ffb800',l:'#fff3b0',r:68,st:9,rays:16,col:['#ffd54a','#fff2a0','#ffb300','#ffe27a']}}[tier];
   if(!T)return '';
   var id='ag'+tier,o='<defs><radialGradient id="'+id+'"><stop offset="0" stop-color="'+T.l+'" stop-opacity="1"/><stop offset=".55" stop-color="'+T.c+'" stop-opacity=".6"/><stop offset="1" stop-color="'+T.c+'" stop-opacity="0"/></radialGradient></defs>',k;
   o+='<circle class="aura" cx="60" cy="44" r="'+T.r+'" fill="url(#'+id+')"/>';
@@ -675,6 +694,7 @@ function auraSvg(tier){
   var pts=[[18,20],[102,22],[10,52],[110,54],[38,6],[84,6],[60,0],[24,70],[98,70]],j;
   for(j=0;j<T.st;j++)o+='<g class="spk" style="animation-delay:'+(j*0.22)+'s" fill="'+(tier==='epic'?'#ffe27a':'#fff')+'">'+starP(pts[j][0],pts[j][1],tier==='uncommon'?5:8)+'</g>';
   if(tier==='legend')o+='<g fill="#ffc400" stroke="#b8860b" stroke-width="1"><path d="M46 8L50 15L55 9L60 16L65 9L70 15L74 8L72 20L48 20Z"/></g>';
+  if(tier==='myth')o+='<g fill="#ffc400" stroke="#b8860b" stroke-width="1.2" transform="translate(60 14) scale(1.45) translate(-60 -14)"><path d="M46 8L50 15L55 9L60 16L65 9L70 15L74 8L72 20L48 20Z"/><circle cx="60" cy="12" r="1.6" fill="#ff4a5a" stroke="none"/><circle cx="50" cy="13" r="1.2" fill="#3a8bff" stroke="none"/><circle cx="70" cy="13" r="1.2" fill="#3fcf6a" stroke="none"/></g>';
   if(tier==='epic')o+='<g fill="#ffd54a" stroke="#b8860b" stroke-width="1"><path d="M50 12L53 18L57 13L60 19L63 13L67 18L70 12L69 22L51 22Z"/></g>';
   return o;
 }
@@ -786,6 +806,14 @@ var PK={white:{f:'#ffffff',s:'#c3cfdb',l:'#eef3f8',d:'#dfe8f1'},yellow:{f:'#ffe0
 function PKcc(c){return c==='yellow'?'#ffb84a':'#ffd54a';}
 function ctrC(p,c,r,m,lt,cc){return '<circle cx="60" cy="44" r="'+r+'" fill="'+(cc||PKcc(c))+'" stroke="'+(c==='yellow'?'#d9801a':'#e0a000')+'" stroke-width="1.2"/>'+fcE(60,43,m||0,lt);}
 var SPD={
+'제비꽃':function(){var o='',a=[[-30,'#9a6bff'],[30,'#9a6bff'],[-78,'#b48cff'],[78,'#b48cff']],i;for(i=0;i<a.length;i++)o+='<ellipse cx="60" cy="27" rx="10" ry="15" fill="'+a[i][1]+'" stroke="#5f3ac4" stroke-width="1.3" transform="rotate('+a[i][0]+' 60 44)"/>';return o+'<ellipse cx="60" cy="62" rx="15" ry="13" fill="#c9a8ff" stroke="#5f3ac4" stroke-width="1.3"/><path d="M54 60L52 70M60 60L60 72M66 60L68 70" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/><circle cx="60" cy="46" r="11" fill="#ffe066" stroke="#d9a800" stroke-width="1.2"/>'+fcE(60,45,0);},
+'달맞이꽃':function(){var o='',k;for(k=0;k<4;k++)o+='<g transform="rotate('+(k*90+45)+' 60 44)"><path d="M60 44C46 40 42 22 52 15C56 12 60 16 60 20C60 16 64 12 68 15C78 22 74 40 60 44Z" fill="#fff06a" stroke="#d9b800" stroke-width="1.3"/><path d="M60 40V22" stroke="#f0d000" stroke-width="1" opacity=".7"/></g>';return o+'<circle cx="60" cy="44" r="9" fill="#ffd43a" stroke="#d99a00" stroke-width="1.2"/>'+fcE(60,43,0);},
+'디기탈리스':function(){var o='<path d="M60 8V66" stroke="#5fb87a" stroke-width="3" stroke-linecap="round"/>',P=[[44,24,-14,'#e0a3ff'],[76,32,14,'#d48fff'],[44,44,-14,'#d48fff'],[76,52,14,'#c77dff'],[60,64,0,'#c77dff']],i,q;for(i=0;i<P.length;i++){q=P[i];o+='<g transform="translate('+q[0]+' '+q[1]+') rotate('+q[2]+')"><path d="M-7 -9C-7 -15 7 -15 7 -9L13 7Q0 14 -13 7Z" fill="'+q[3]+'" stroke="#8a3ac4" stroke-width="1.3" stroke-linejoin="round"/><circle cx="-4" cy="5" r="1.2" fill="#8a3ac4" opacity=".7"/><circle cx="4" cy="5" r="1.2" fill="#8a3ac4" opacity=".7"/></g>';}return o+fcE(60,62,0);},
+'봉선화':function(){return '<path d="M64 70C56 84 40 86 34 78C42 80 52 76 56 66Z" fill="#ff7ab0" stroke="#d93b86" stroke-width="1.3"/><ellipse cx="60" cy="30" rx="22" ry="14" fill="#ff8fc0" stroke="#d93b86" stroke-width="1.3"/><ellipse cx="42" cy="48" rx="13" ry="16" fill="#ffb3d5" stroke="#d93b86" stroke-width="1.3" transform="rotate(-18 42 48)"/><ellipse cx="78" cy="48" rx="13" ry="16" fill="#ffb3d5" stroke="#d93b86" stroke-width="1.3" transform="rotate(18 78 48)"/><ellipse cx="60" cy="58" rx="17" ry="13" fill="#ff6aa8" stroke="#d93b86" stroke-width="1.3"/><circle cx="60" cy="44" r="10" fill="#fff0f6" stroke="#e8a0c4" stroke-width="1.2"/>'+fcE(60,43,0);},
+'산수유':function(){var o='',k,a,x,y,i;for(k=0;k<9;k++){a=-90+k*40;for(i=0;i<2;i++){var d=i?30:19;x=60+Math.cos((a+i*20)*Math.PI/180)*d;y=44+Math.sin((a+i*20)*Math.PI/180)*d;o+='<path d="M60 44L'+x.toFixed(1)+' '+y.toFixed(1)+'" stroke="#c99a00" stroke-width="1.3"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(i?4.6:4.2)+'" fill="'+(i?'#ffe45c':'#ffd23a')+'" stroke="#d9a000" stroke-width="1.1"/>';}}return o+'<circle cx="60" cy="44" r="11" fill="#fff0a0" stroke="#d9a000" stroke-width="1.2"/>'+fcE(60,43,0);},
+'미모사':function(){var o='',k,a,x,y;for(k=0;k<24;k++){a=k*15;x=60+Math.cos(a*Math.PI/180)*25;y=44+Math.sin(a*Math.PI/180)*25;o+='<path d="M'+(60+Math.cos(a*Math.PI/180)*17).toFixed(1)+' '+(44+Math.sin(a*Math.PI/180)*17).toFixed(1)+'L'+x.toFixed(1)+' '+y.toFixed(1)+'" stroke="#ff9ac8" stroke-width="2.6" stroke-linecap="round"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.2" fill="#ffd0e6"/>';}return o+'<circle cx="60" cy="44" r="19" fill="#ffc2dd" stroke="#e46aa6" stroke-width="1.3"/>'+fcE(60,43,0);},
+'채송화':function(){return dotRing(60,44,7,21,9,'#ff9a3a','#d9601a')+dotRing(60,44,7,15,8,'#ffc23a','#d98a1a')+dotRing(60,44,7,9,6,'#ff5d8a','#c42a5a')+'<circle cx="60" cy="44" r="9" fill="#fff3a0" stroke="#d9a000" stroke-width="1.1"/>'+fcE(60,43,0);},
+'한련화':function(){var o='',k;for(k=0;k<10;k++)o+='<path d="M60 44L'+(60+Math.cos(k*36*Math.PI/180)*30).toFixed(1)+' '+(44+Math.sin(k*36*Math.PI/180)*30).toFixed(1)+'" stroke="#4fa05a" stroke-width="1.1" opacity=".8"/>';return '<circle cx="60" cy="46" r="32" fill="#7fd98a" stroke="#3f9a4a" stroke-width="1.4"/>'+o+'<circle cx="60" cy="46" r="32" fill="none" stroke="#a8ecb0" stroke-width="1.2" opacity=".7"/>'+petalRing(60,44,5,13,10,13,'#ff8a2a','#c85a0a')+'<path d="M60 36V26M52 40L44 34M68 40L76 34" stroke="#c42a1a" stroke-width="1.6" stroke-linecap="round"/><circle cx="60" cy="44" r="10" fill="#ffd36a" stroke="#d98a1a" stroke-width="1.2"/>'+fcE(60,43,0);},
 '일반':function(p,c){return dotRing(60,44,5,12,9.5,p.f,p.s)+ctrC(p,c,10,0);},
 '팬지':function(p,c){return dotRing(60,44,5,12,10.5,p.f,p.s)+'<path d="M52 30Q60 24 68 30" stroke="'+p.s+'" stroke-width="1.2" fill="none"/>'+ctrC(p,c,11,2,0,c==='yellow'?'#a8683b':'#ffe066');},
 '장미':function(p,c){return '<circle cx="60" cy="44" r="24" fill="'+p.f+'" stroke="'+p.s+'" stroke-width="1.4"/><path d="M44 36C52 28 68 28 76 36M42 50C52 60 68 60 78 50" stroke="'+p.s+'" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="82" cy="22" rx="7" ry="3.4" fill="#6fd27c" stroke="#3f9a45" stroke-width="1" transform="rotate(30 82 22)"/>'+fcE(60,44,0);},
@@ -838,7 +866,7 @@ var SPD={
 };
 var NCOL={'하양':'white','노랑':'yellow','빨강':'red','파랑':'blue'},NADJ={'하양':'뽀얀','노랑':'삐약','빨강':'발그레','파랑':'시원'};
 var NLIST=[['일반','하양'],['일반','노랑'],['일반','파랑'],['팬지','노랑'],['팬지','빨강'],['팬지','파랑'],['장미','하양'],['장미','노랑'],['장미','빨강'],['포인세티아','빨강'],['포인세티아','하양'],['동백','빨강'],['동백','하양'],['매화','하양'],['매화','빨강'],['튤립','빨강'],['튤립','노랑'],['튤립','파랑'],['카네이션','빨강'],['카네이션','하양'],['수국','파랑'],['수국','빨강'],['백합','하양'],['백합','노랑'],['해바라기','노랑'],['꽃무릇','빨강'],['꽃무릇','하양'],['코스모스','하양'],['코스모스','노랑'],['시클라멘','빨강'],['시클라멘','하양'],['수선화','노랑'],['수선화','하양'],['아네모네','빨강'],['아네모네','파랑'],['네모필라','파랑'],['칼라','하양'],['칼라','노랑'],['플루메리아','하양'],['플루메리아','노랑'],['히비스커스','빨강'],['히비스커스','노랑'],['패랭이','빨강'],['패랭이','하양'],['용담','파랑'],['용담','하양'],['국화','노랑'],['국화','하양'],['헬레보루스','하양'],['카틀레야','빨강'],['히아신스','파랑'],['히아신스','빨강'],['작약','빨강'],['작약','하양'],['수련','하양'],['수련','파랑'],['나팔꽃','파랑'],['나팔꽃','빨강'],['부겐빌레아','빨강'],['부겐빌레아','노랑'],['클레마티스','파랑'],['클레마티스','하양'],['스노드롭','하양'],['프리지아','노랑'],['프리지아','하양'],['유채꽃','노랑'],['아이리스','파랑'],['아이리스','노랑'],['극락조화','노랑'],['맨드라미','빨강'],['샐비어','빨강'],['호접란','하양'],['금어초','노랑'],['페튜니아','빨강'],['물망초','파랑'],['초롱꽃','파랑'],['칸나','빨강'],['엉겅퀴','파랑'],['제라늄','빨강'],['앵초','노랑']];
-var NFUN={'일반|하양':'동글동글 꽃 뽀얀맛','일반|노랑':'동글동글 꽃 삐약맛','일반|파랑':'동글동글 꽃 시원맛','해바라기|노랑':'해바라기 눈치왕','장미|빨강':'발그레 장미 가시 투덜이','장미|노랑':'삐약 장미 노랑 투덜이','장미|하양':'뽀얀 장미 우유 투덜이','수선화|노랑':'수선화 거울 보는 중','수선화|하양':'뽀얀 수선화 거울 보는 중','네모필라|파랑':'네모필라 하늘색 스티커','맨드라미|빨강':'맨드라미 닭볏 머리','극락조화|노랑':'극락조화 새 머리 폭발','엉겅퀴|파랑':'엉겅퀴 따끔 머리','호접란|하양':'호접란 나비 날개','금어초|노랑':'금어초 용 입냄새','샐비어|빨강':'샐비어 꿀 빨기','칸나|빨강':'칸나 불꽃 모자','헬레보루스|하양':'헬레보루스 눈 속 이불','스노드롭|하양':'스노드롭 눈 속 종소리','카틀레야|빨강':'카틀레야 공주병','부겐빌레아|빨강':'발그레 부겐빌레아 종이꽃','부겐빌레아|노랑':'삐약 부겐빌레아 종이꽃','나팔꽃|파랑':'나팔꽃 아침 방송','나팔꽃|빨강':'발그레 나팔꽃 아침 방송','꽃무릇|빨강':'꽃무릇 폭죽 팡팡','꽃무릇|하양':'뽀얀 꽃무릇 폭죽 팡팡','초롱꽃|파랑':'초롱꽃 딸랑딸랑','유채꽃|노랑':'유채꽃 노랑 바다','국화|노랑':'삐약 국화 향기 할아버지','국화|하양':'뽀얀 국화 향기 할아버지'};
+var NFUN={'일반|하양':'동글동글 꽃 뽀얀맛','일반|노랑':'동글동글 꽃 삐약맛','일반|파랑':'동글동글 꽃 시원맛','해바라기|노랑':'해바라기 눈치왕','장미|빨강':'발그레 장미 가시 투덜이','장미|노랑':'삐약 장미 노랑 투덜이','장미|하양':'뽀얀 장미 우유 투덜이','수선화|노랑':'반짝 수선화','수선화|하양':'뽀얀 반짝 수선화','네모필라|파랑':'네모필라 하늘색 스티커','맨드라미|빨강':'맨드라미 닭볏 머리','극락조화|노랑':'극락조화 새 머리 폭발','엉겅퀴|파랑':'엉겅퀴 따끔 머리','호접란|하양':'호접란 나비 날개','금어초|노랑':'방긋 금어초','샐비어|빨강':'쪼옥 샐비어','칸나|빨강':'칸나 불꽃 모자','헬레보루스|하양':'헬레보루스 눈 속 이불','스노드롭|하양':'스노드롭 눈 속 종소리','카틀레야|빨강':'카틀레야 공주병','부겐빌레아|빨강':'발그레 부겐빌레아 종이꽃','부겐빌레아|노랑':'삐약 부겐빌레아 종이꽃','나팔꽃|파랑':'뿌우 나팔꽃','나팔꽃|빨강':'발그레 뿌우 나팔꽃','꽃무릇|빨강':'꽃무릇 폭죽 팡팡','꽃무릇|하양':'뽀얀 꽃무릇 폭죽 팡팡','초롱꽃|파랑':'초롱꽃 딸랑딸랑','유채꽃|노랑':'유채꽃 노랑 바다','국화|노랑':'삐약 국화 향기 할아버지','국화|하양':'뽀얀 국화 향기 할아버지'};
 CHARS['버섯']=function(){return '<path d="M42 50H78C78 62 75 71 60 71C45 71 42 62 42 50Z" fill="#fff5e0" stroke="#e0c08a" stroke-width="1.4"/><path d="M22 48C22 22 40 11 60 11C80 11 98 22 98 48C98 53 92 54 86 54H34C28 54 22 53 22 48Z" fill="#ff6b7d" stroke="#d63a52" stroke-width="1.5"/><path d="M34 26C40 19 48 16 56 15" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55"/><circle cx="40" cy="38" r="6" fill="#fff"/><circle cx="62" cy="26" r="7" fill="#fff"/><circle cx="82" cy="40" r="5" fill="#fff"/><circle cx="60" cy="44" r="3.4" fill="#fff"/><circle cx="26" cy="50" r="0" fill="#fff"/><ellipse cx="72" cy="17" rx="6" ry="3.6" fill="#ffd0e0" stroke="#e86a9a" stroke-width="1" transform="rotate(-25 72 17)"/><ellipse cx="84" cy="17" rx="6" ry="3.6" fill="#ffd0e0" stroke="#e86a9a" stroke-width="1" transform="rotate(25 84 17)"/><circle cx="78" cy="17" r="2.6" fill="#e86a9a"/><ellipse cx="46" cy="72" rx="7" ry="3.2" fill="#8a5a3a"/><ellipse cx="74" cy="72" rx="7" ry="3.2" fill="#8a5a3a"/>'+fcE(60,60,1);};
 SPD['민들레']=function(){var o='',k,a;for(k=0;k<16;k++){a=k*22.5*Math.PI/180;o+='<path d="M60 44L'+(60+Math.sin(a)*20).toFixed(1)+' '+(44-Math.cos(a)*20).toFixed(1)+'" stroke="#c8d0d8" stroke-width="1.2"/><circle cx="'+(60+Math.sin(a)*22).toFixed(1)+'" cy="'+(44-Math.cos(a)*22).toFixed(1)+'" r="3.2" fill="#fff" stroke="#c8d0d8" stroke-width="1"/>';}return o+'<circle cx="60" cy="44" r="15" fill="#fbfdff" stroke="#c8d0d8" stroke-width="1.2"/>'+fcE(60,43,1);};
 SPD['수레국화']=function(){return petalRing(60,44,12,16,3,10,'#6f8fff','#3a58d9')+petalRing(60,44,10,11,2.6,8,'#8fa8ff','#3a58d9',18)+'<circle cx="60" cy="44" r="9" fill="#4a3a9a" stroke="#2e2260" stroke-width="1.1"/>'+fcE(60,43,0,true);};
@@ -878,7 +906,7 @@ function applyNormals(){
   CHARS['외계인']=function(){return '<path d="M48 28L42 12M72 28L78 12" stroke="'+OL+'" stroke-width="2" stroke-linecap="round"/><circle cx="42" cy="11" r="4" fill="#ffe27a"'+kst(0,1.4)+'/><circle cx="78" cy="11" r="4" fill="#ffe27a"'+kst(0,1.4)+'/><ellipse cx="60" cy="50" rx="28" ry="26" fill="#a8e6a0"'+kst(0,2)+'/><ellipse cx="48" cy="48" rx="7" ry="9" fill="'+OL+'" transform="rotate(14 48 48)"/><ellipse cx="72" cy="48" rx="7" ry="9" fill="'+OL+'" transform="rotate(-14 72 48)"/><circle cx="50" cy="45" r="2.2" fill="#fff"/><circle cx="74" cy="45" r="2.2" fill="#fff"/><path d="M55 64q5 4 10 0" fill="none" stroke="'+OL+'" stroke-width="1.8" stroke-linecap="round"/>';};
   CHARS['아기펭귄']=function(){return '<ellipse cx="60" cy="50" rx="27" ry="29" fill="#5a7ab8"'+kst(0,2)+'/><ellipse cx="60" cy="58" rx="17" ry="20" fill="#fff"/><path d="M34 54q-12 6-10 16q10-2 14-10M86 54q12 6 10 16q-10-2-14-10" fill="#5a7ab8"'+kst()+'/><path d="M54 52q6 5 12 0q-2 6-6 6q-4 0-6-6Z" fill="#ffa43a"'+kst(0,1.2)+'/><circle cx="51" cy="44" r="2.8" fill="'+OL+'"/><circle cx="69" cy="44" r="2.8" fill="'+OL+'"/><circle cx="52" cy="43" r="1" fill="#fff"/><circle cx="70" cy="43" r="1" fill="#fff"/><ellipse cx="42" cy="50" rx="4" ry="2.6" fill="#ff9db5" opacity=".7"/><ellipse cx="78" cy="50" rx="4" ry="2.6" fill="#ff9db5" opacity=".7"/><path d="M48 77h10M62 77h10" stroke="#ffa43a" stroke-width="4" stroke-linecap="round"/>';};
   CHARS['아기문어']=function(){return '<path d="M32 62Q28 20 60 20Q92 20 88 62q-3 12-9 4q-3 10-9 2q-3 8-10 0q-7 8-10 0q-6 8-9-2q-6 8-9-4Z" fill="#ff9ec4"'+kst(0,2)+'/><circle cx="46" cy="30" r="2.4" fill="#ffd0e4"/><circle cx="74" cy="28" r="2" fill="#ffd0e4"/>'+kEyes(46)+'';};
-  var SPECIAL={"2": ["인피니티스톤 파워꽃", "파워꽃"], "19": ["엉금이 메론빵꽃", "메론빵"], "23": ["방귀쟁이 고구마꽃", "고구마"], "42": ["별똥 고양이꽃", "고양이"], "10": ["푸딩 요정꽃", "푸딩요정"], "27": ["졸린 만두꽃", "졸린만두"], "30": ["싱싱 연어초밥꽃", "연어초밥"], "86": ["아침엔 사과꽃", "사과귀염"], "97": ["후루룩 라멘꽃", "라멘"], "3": ["방울 슬라임꽃", "방울슬라임"], "20": ["빠사삭 크림뷔렐레꽃", "크림브륄레"], "39": ["몽글 크림소다꽃", "크림소다"], "46": ["얼굴빨개 딸기꽃", "딸기"], "47": ["토끼 모찌꽃", "토끼모찌"], "60": ["시원 라무네꽃", "라무네"], "63": ["뿅뿅 닌텐도꽃", "게임기"], "68": ["빠삭 취킨꽃", "치킨"], "73": ["바삭 붕어빵꽃", "붕어빵"], "96": ["쫀득 두쫀쿠꽃", "두쫀쿠"]},SPC={"팬지": "yellow", "장미": "red", "포인세티아": "red", "동백": "red", "매화": "white", "튤립": "yellow", "카네이션": "red", "수국": "blue", "백합": "white", "해바라기": "yellow", "꽃무릇": "red", "코스모스": "white", "시클라멘": "red", "수선화": "yellow", "아네모네": "blue", "네모필라": "blue", "칼라": "white", "플루메리아": "white", "히비스커스": "red", "패랭이": "red", "용담": "blue", "국화": "yellow", "헬레보루스": "white", "카틀레야": "red", "히아신스": "blue", "작약": "white", "수련": "white", "나팔꽃": "blue", "부겐빌레아": "red", "클레마티스": "blue", "스노드롭": "white", "프리지아": "yellow", "유채꽃": "yellow", "아이리스": "blue", "극락조화": "yellow", "맨드라미": "red", "샐비어": "red", "호접란": "white", "페튜니아": "red", "물망초": "blue", "초롱꽃": "blue", "칸나": "red", "엉겅퀴": "blue", "제라늄": "red", "앵초": "yellow", "금어초": "yellow", "게발선인장꽃": "red"},FN={"라일락": "라일락 향기 폭탄", "안개꽃": "안개꽃 솜사탕 폭탄", "벚꽃": "벚꽃 봄바람 소동", "호박꽃": "호박꽃 반짝 별", "선인장꽃": "선인장꽃 뾰족 뽀뽀", "아카시아": "아카시아 주렁주렁", "양귀비": "양귀비 빨강 눈", "목련": "목련 하얀 붓", "유스토마": "유스토마 겹겹 치마", "팬지": "팬지 찡그린 얼굴", "장미": "장미 가시 투덜이", "포인세티아": "포인세티아 산타 모자", "동백": "동백 툭 떨어짐", "매화": "매화 겨울 마중", "튤립": "튤립 뽀뽀쟁이", "카네이션": "카네이션 어버이날 알바", "수국": "수국 색깔 변덕쟁이", "백합": "백합 하얀 나팔", "해바라기": "해바라기 눈치왕", "꽃무릇": "꽃무릇 폭죽 팡팡", "코스모스": "코스모스 흔들흔들", "시클라멘": "시클라멘 토끼 귀", "수선화": "수선화 거울 보는 중", "아네모네": "아네모네 눈동자 반짝", "네모필라": "네모필라 하늘색 스티커", "칼라": "칼라 아이스크림 콘", "플루메리아": "플루메리아 하와이 인사", "히비스커스": "히비스커스 꿀꺽", "패랭이": "패랭이 삐죽삐죽 머리", "용담": "용담 별 모양 쓴맛", "국화": "국화 향기 할아버지", "헬레보루스": "헬레보루스 눈 속 이불", "카틀레야": "카틀레야 공주병", "히아신스": "히아신스 향기 뿜뿜", "작약": "작약 수줍음 폭발", "수련": "수련 연잎 낮잠", "나팔꽃": "나팔꽃 아침 방송", "부겐빌레아": "부겐빌레아 종이꽃", "클레마티스": "클레마티스 덩굴 수다쟁이", "스노드롭": "스노드롭 눈 속 종소리", "프리지아": "프리지아 노랑 병아리", "유채꽃": "유채꽃 노랑 바다", "아이리스": "아이리스 붓 들고 나옴", "극락조화": "극락조화 새 머리 폭발", "맨드라미": "맨드라미 닭볏 머리", "샐비어": "샐비어 꿀 빨기", "호접란": "호접란 나비 날개", "페튜니아": "페튜니아 팔랑 치마", "물망초": "물망초 나 잊지마", "초롱꽃": "초롱꽃 딸랑딸랑 대장", "칸나": "칸나 불꽃 모자", "엉겅퀴": "엉겅퀴 따끔 머리", "제라늄": "제라늄 향기 방패", "앵초": "앵초 봄 알림이", "철쭉": "철쭉 산 불났다", "매발톱": "매발톱 꽃인데 매", "접시꽃": "접시꽃 접시 아님", "글라디올러스": "글라디올러스 칼 든 꽃", "라넌큘러스": "라넌큘러스 겹겹 양파", "백일홍": "백일홍 백일동안 버팀", "거베라": "거베라 해님 닮은꼴", "금잔화": "금잔화 노랑 동전", "도라지": "도라지 쓴맛 대장", "복수초": "복수초 눈 속 얼음땡", "개나리": "개나리 노랑 병아리떼", "무궁화": "무궁화 끝없이 피는 중", "진달래": "진달래 먹어도 되나", "채송화": "채송화 땅바닥 친구", "봉선화": "봉선화 손톱 염색", "제비꽃": "제비꽃 제비 아님", "해당화": "해당화 바닷가 수다쟁이", "능소화": "능소화 담벼락 등반가", "리시안셔스": "리시안셔스 이름이 너무 김", "베고니아": "베고니아 반들반들", "꽃창포": "꽃창포 단오 머리감기", "크로커스": "크로커스 눈 뚫고 나옴", "카모마일": "카모마일 잠 오는 차", "민들레": "민들레 홀씨 후~", "수레국화": "수레국화 파란 폭죽", "아가판서스": "아가판서스 파란 불꽃놀이", "알스트로메리아": "알스트로메리아 얼룩무늬 드레스", "델피니움": "델피니움 파란 탑", "루피너스": "루피너스 무지개 탑", "시계꽃": "시계꽃 째깍째깍", "구절초": "구절초 가을 인사", "원추리": "원추리 주황 나팔", "동자꽃": "동자꽃 주황 볼터치", "상사화": "상사화 길쭉 목", "목화꽃": "목화꽃 솜뭉치 구름", "스위트피": "스위트피 달콤 완두", "은방울꽃": "은방울꽃 딸랑딸랑", "금어초": "금어초 용 입냄새", "에델바이스": "에델바이스 눈 속 별", "라벤더": "라벤더 보라 솜방망이", "금낭화": "금낭화 복주머니 두둑", "게발선인장꽃": "게발선인장꽃 뾰족 머리"},NAT=["팬지", "장미", "포인세티아", "동백", "매화", "튤립", "카네이션", "수국", "백합", "해바라기", "꽃무릇", "코스모스", "시클라멘", "수선화", "아네모네", "네모필라", "칼라", "플루메리아", "히비스커스", "패랭이", "용담", "국화", "헬레보루스", "카틀레야", "히아신스", "작약", "수련", "나팔꽃", "부겐빌레아", "클레마티스", "벚꽃", "호박꽃", "유채꽃", "아이리스", "극락조화", "맨드라미", "샐비어", "호접란", "선인장꽃", "아카시아", "초롱꽃", "칸나", "엉겅퀴", "제라늄", "양귀비", "매발톱", "접시꽃", "글라디올러스", "라넌큘러스", "백일홍", "거베라", "금잔화", "도라지", "복수초", "개나리", "무궁화", "라일락", "능소화", "리시안셔스", "물망초", "안개꽃", "크로커스", "민들레", "수레국화", "아가판서스", "알스트로메리아", "델피니움", "목련", "시계꽃", "원추리", "유스토마", "상사화", "목화꽃", "스위트피", "은방울꽃", "금어초", "에델바이스", "라벤더", "금낭화", "게발선인장꽃"],PCOL={'red':'red','white':'white','yellow':'yellow','blue':'blue'},i,it,sp,list=[],seed=7;
+  var SPECIAL={"108": ["제비꽃 강남 다녀옴", "제비꽃"], "109": ["달달 달맞이꽃", "달맞이꽃"], "110": ["디기탈리스 종소리 대장", "디기탈리스"], "111": ["봉선화 손톱 예약", "봉선화"], "112": ["산수유 노랑 폭죽 알갱이", "산수유"], "113": ["미모사 건드리면 움찔", "미모사"], "114": ["올망 채송화", "채송화"], "115": ["한련화 연잎 방패", "한련화"], "107": ["공부왕 샤프 꽃", "샤프"], "100": ["난달라 아이폰꽃", "아이폰"], "101": ["헐크도 울고 갈 꽃", "스톤0"], "102": ["지구 반대편도 한 걸음 꽃", "스톤1"], "103": ["네 마음이 다 보여 꽃", "스톤2"], "104": ["상상하면 다 이루어지꽃", "스톤3"], "105": ["시간아 돌아가꽃", "스톤4"], "106": ["영혼까지 탈탈 꽃", "스톤5"], "2": ["타노스도 탐내는 인피니티 꽃", "파워꽃"], "19": ["엉금이 메론빵꽃", "메론빵"], "23": ["방귀쟁이 고구마꽃", "고구마"], "42": ["냐옹 고양이꽃", "고양이"], "10": ["푸딩 요정꽃", "푸딩요정"], "27": ["졸린 만두꽃", "졸린만두"], "30": ["싱싱 연어초밥꽃", "연어초밥"], "86": ["아침엔 사과꽃", "사과귀염"], "97": ["후루룩 라멘꽃", "라멘"], "3": ["방울 슬라임꽃", "방울슬라임"], "20": ["콰작 크림뷔렐레꽃", "크림브륄레"], "39": ["몽글 크림소다꽃", "크림소다"], "46": ["얼굴빨개 딸기꽃", "딸기"], "47": ["토끼 모찌꽃", "토끼모찌"], "60": ["시원 라무네꽃", "라무네"], "63": ["뿅뿅 닌텐도꽃", "게임기"], "68": ["빠삭 취킨꽃", "치킨"], "73": ["바삭 붕어빵꽃", "붕어빵"], "96": ["쫀득 두쫀쿠꽃", "두쫀쿠"]},SPC={"팬지": "yellow", "장미": "red", "포인세티아": "red", "동백": "red", "매화": "white", "튤립": "yellow", "카네이션": "red", "수국": "blue", "백합": "white", "해바라기": "yellow", "꽃무릇": "red", "코스모스": "white", "시클라멘": "red", "수선화": "yellow", "아네모네": "blue", "네모필라": "blue", "칼라": "white", "플루메리아": "white", "히비스커스": "red", "패랭이": "red", "용담": "blue", "국화": "yellow", "헬레보루스": "white", "카틀레야": "red", "히아신스": "blue", "작약": "white", "수련": "white", "나팔꽃": "blue", "부겐빌레아": "red", "클레마티스": "blue", "스노드롭": "white", "프리지아": "yellow", "유채꽃": "yellow", "아이리스": "blue", "극락조화": "yellow", "맨드라미": "red", "샐비어": "red", "호접란": "white", "페튜니아": "red", "물망초": "blue", "초롱꽃": "blue", "칸나": "red", "엉겅퀴": "blue", "제라늄": "red", "앵초": "yellow", "금어초": "yellow", "게발선인장꽃": "red"},FN={"라일락": "라일락 향기 폭탄", "안개꽃": "안개꽃 솜사탕 폭탄", "벚꽃": "살랑 벚꽃", "호박꽃": "호박꽃 반짝 별", "선인장꽃": "선인장꽃 뾰족 뽀뽀", "아카시아": "아카시아 주렁주렁", "양귀비": "양귀비 빨강 눈", "목련": "목련 하얀 붓", "유스토마": "유스토마 겹겹 치마", "팬지": "뿌루퉁 팬지", "장미": "장미 가시 투덜이", "포인세티아": "포인세티아 산타 모자", "동백": "동백 툭 떨어짐", "매화": "매화 겨울 마중", "튤립": "튤립 뽀뽀쟁이", "카네이션": "고마워 카네이션", "수국": "알록 수국", "백합": "백합 하얀 나팔", "해바라기": "해바라기 눈치왕", "꽃무릇": "꽃무릇 폭죽 팡팡", "코스모스": "코스모스 흔들흔들", "시클라멘": "시클라멘 토끼 귀", "수선화": "반짝 수선화", "아네모네": "아네모네 눈동자 반짝", "네모필라": "네모필라 하늘색 스티커", "칼라": "칼라 아이스크림 콘", "플루메리아": "플루메리아 하와이 인사", "히비스커스": "히비스커스 꿀꺽", "패랭이": "패랭이 삐죽삐죽 머리", "용담": "용담 별 모양 쓴맛", "국화": "국화 향기 할아버지", "헬레보루스": "헬레보루스 눈 속 이불", "카틀레야": "카틀레야 공주병", "히아신스": "히아신스 향기 뿜뿜", "작약": "작약 수줍음 폭발", "수련": "수련 연잎 낮잠", "나팔꽃": "뿌우 나팔꽃", "부겐빌레아": "부겐빌레아 종이꽃", "클레마티스": "클레마티스 덩굴 수다쟁이", "스노드롭": "스노드롭 눈 속 종소리", "프리지아": "프리지아 노랑 병아리", "유채꽃": "유채꽃 노랑 바다", "아이리스": "슥슥 아이리스", "극락조화": "극락조화 새 머리 폭발", "맨드라미": "맨드라미 닭볏 머리", "샐비어": "쪼옥 샐비어", "호접란": "호접란 나비 날개", "페튜니아": "페튜니아 팔랑 치마", "물망초": "물망초 나 잊지마", "초롱꽃": "초롱꽃 딸랑딸랑 대장", "칸나": "칸나 불꽃 모자", "엉겅퀴": "엉겅퀴 따끔 머리", "제라늄": "제라늄 향기 방패", "앵초": "앵초 봄 알림이", "철쭉": "철쭉 산 불났다", "매발톱": "날카 매발톱", "접시꽃": "접시꽃 접시 아님", "글라디올러스": "글라디올러스 칼 든 꽃", "라넌큘러스": "라넌큘러스 겹겹 양파", "백일홍": "오래오래 백일홍", "거베라": "거베라 해님 닮은꼴", "금잔화": "금잔화 노랑 동전", "도라지": "쌉싸 도라지", "복수초": "복수초 눈 속 얼음땡", "개나리": "개나리 노랑 병아리떼", "무궁화": "무궁화 끝없이 피는 중", "진달래": "진달래 먹어도 되나", "채송화": "채송화 땅바닥 친구", "봉선화": "봉선화 손톱 염색", "제비꽃": "제비꽃 제비 아님", "해당화": "해당화 바닷가 수다쟁이", "능소화": "능소화 담벼락 등반가", "리시안셔스": "리시안셔스 이름이 너무 김", "베고니아": "베고니아 반들반들", "꽃창포": "꽃창포 단오 머리감기", "크로커스": "쏙쏙 크로커스", "카모마일": "카모마일 잠 오는 차", "민들레": "민들레 홀씨 후~", "수레국화": "수레국화 파란 폭죽", "아가판서스": "아가판서스 파란 불꽃놀이", "알스트로메리아": "얼룩 알스트로메리아", "델피니움": "델피니움 파란 탑", "루피너스": "루피너스 무지개 탑", "시계꽃": "시계꽃 째깍째깍", "구절초": "구절초 가을 인사", "원추리": "원추리 주황 나팔", "동자꽃": "동자꽃 주황 볼터치", "상사화": "상사화 길쭉 목", "목화꽃": "목화꽃 솜뭉치 구름", "스위트피": "스위트피 달콤 완두", "은방울꽃": "은방울꽃 딸랑딸랑", "금어초": "방긋 금어초", "에델바이스": "에델바이스 눈 속 별", "라벤더": "라벤더 보라 솜방망이", "금낭화": "금낭화 복주머니 두둑", "게발선인장꽃": "게발선인장꽃 뾰족 머리"},NAT=["팬지", "장미", "포인세티아", "동백", "매화", "튤립", "카네이션", "수국", "백합", "해바라기", "꽃무릇", "코스모스", "시클라멘", "수선화", "아네모네", "네모필라", "칼라", "플루메리아", "히비스커스", "패랭이", "용담", "국화", "헬레보루스", "카틀레야", "히아신스", "작약", "수련", "나팔꽃", "부겐빌레아", "클레마티스", "벚꽃", "호박꽃", "유채꽃", "아이리스", "극락조화", "맨드라미", "샐비어", "호접란", "선인장꽃", "아카시아", "초롱꽃", "칸나", "엉겅퀴", "제라늄", "양귀비", "매발톱", "접시꽃", "글라디올러스", "라넌큘러스", "백일홍", "거베라", "금잔화", "도라지", "복수초", "개나리", "무궁화", "라일락", "능소화", "리시안셔스", "물망초", "안개꽃", "크로커스", "민들레", "수레국화", "아가판서스", "알스트로메리아", "델피니움", "목련", "시계꽃", "원추리", "유스토마", "상사화", "목화꽃", "스위트피", "은방울꽃", "금어초", "에델바이스", "라벤더", "금낭화", "게발선인장꽃"],PCOL={'red':'red','white':'white','yellow':'yellow','blue':'blue'},i,it,sp,list=[],seed=7;
   function plusDraw(nm,add,fm){var f=CHARS[nm];if(!f||f.__x)return;var g=function(){FOV=(fm==null?null:fm);var r;try{r=f();}finally{FOV=null;}return r+add;};g.__x=1;CHARS[nm]=g;}
   function tx(x,y,t,sz,col){return '<text x="'+x+'" y="'+y+'" font-size="'+(sz||9)+'" font-weight="800" fill="'+(col||'#e0402a')+'" stroke="#fff" stroke-width="2.2" paint-order="stroke" font-family="sans-serif" text-anchor="middle">'+t+'</text>';}
   function cloud(x,y,c){return '<g fill="'+c+'" stroke="rgba(0,0,0,.18)" stroke-width="1"><circle cx="'+x+'" cy="'+y+'" r="7"/><circle cx="'+(x-8)+'" cy="'+(y+3)+'" r="5.5"/><circle cx="'+(x+8)+'" cy="'+(y+3)+'" r="5.5"/><circle cx="'+(x-3)+'" cy="'+(y+6)+'" r="5"/></g>';}
@@ -908,8 +936,11 @@ function applyNormals(){
   CHARS['크림브륄레']=function(){return '<path d="M22 44Q22 78 60 78Q98 78 98 44Z" fill="#fffaf0"'+kst(0,2)+'/><path d="M30 60Q34 70 44 72" fill="none" stroke="#efe2c8" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="60" cy="44" rx="38" ry="20" fill="#fffaf0"'+kst(0,2)+'/><ellipse cx="60" cy="44" rx="32" ry="15" fill="#e8a23a"'+kst(0,1.6)+'/><path d="M36 46l5 2M84 44l-5 3M50 56l1-3M70 56l-1-3M84 38l-4 1" fill="none" stroke="#b86a1e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 42q4-5 10-6" fill="none" stroke="#ffe08a" stroke-width="2.6" stroke-linecap="round"/><path d="M96 20l2.4 5.4l5.4 2.4l-5.4 2.4l-2.4 5.4l-2.4-5.4l-5.4-2.4l5.4-2.4Z" fill="#ffd54a"'+kst(0,1)+'/><path d="M24 24l1.6 3.6l3.6 1.6l-3.6 1.6l-1.6 3.6l-1.6-3.6l-3.6-1.6l3.6-1.6Z" fill="#ffd54a"'+kst(0,1)+'/>'+kEyes(41,false,60,.85);};
   CHARS['치킨']=function(){var M='M-8 -20C-11 -8 -27 -2 -27 15C-27 31 -13 39 0 39C13 39 27 31 27 15C27 -2 11 -8 8 -20Z';return '<g transform="translate(58 49) rotate(35) scale(.82)"><rect x="-4.5" y="-46" width="9" height="28" rx="3" fill="#fffaf0"'+kst(0,2)+'/><g fill="#fffaf0"'+kst(0,1.8)+'><circle cx="-5.5" cy="-47" r="5.6"/><circle cx="5.5" cy="-47" r="5.6"/></g><rect x="-3.5" y="-46" width="7" height="8" fill="#fffaf0"/><path d="'+M+'" fill="#eaa43c"'+kst(0,2.2)+'/><path d="M-18 6q4-8 12-10" fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/><g fill="#c9741e"><circle cx="-16" cy="26" r="2"/><circle cx="14" cy="24" r="2"/><circle cx="18" cy="4" r="2"/><circle cx="-4" cy="-10" r="1.8"/></g></g><ellipse cx="51" cy="58" rx="16" ry="9.5" fill="#eaa43c" transform="rotate(35 51 58)"/>'+kEyes(57,false,51,.72);};
   CHARS['파워꽃']=function(){var C=['#3a8bff','#a55cff','#ff4a5a','#3fcf6a','#ff9a2a','#ffd21f'],o='',g='',b='',k,a,x,y;for(k=0;k<6;k++){g+='<g transform="rotate('+(k*60)+' 60 42)"><circle cx="60" cy="22" r="14" fill="'+C[k]+'" opacity=".38"/></g>';o+='<g transform="rotate('+(k*60)+' 60 42)"><path d="M60 7L71 22L60 37L49 22Z" fill="'+C[k]+'"'+kst(0,1.8)+'/><path d="M60 7L71 22L60 22Z" fill="#fff" opacity=".35"/><path d="M60 11L65 21L60 25Z" fill="#fff" opacity=".6"/></g>';}for(k=0;k<12;k++){a=k*Math.PI/6+Math.PI/12;x=60+Math.cos(a)*34;y=42+Math.sin(a)*34;b+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.4" fill="#ffd21f"'+kst(0,1)+'/>';}return '<path d="M60 62V86" stroke="#5fb87a" stroke-width="5" stroke-linecap="round"/><ellipse cx="46" cy="74" rx="11" ry="5" fill="#8ad99a" transform="rotate(-25 46 74)"/><ellipse cx="74" cy="76" rx="11" ry="5" fill="#8ad99a" transform="rotate(25 74 76)"/><circle cx="60" cy="42" r="40" fill="#fff3b8" opacity=".5"/>'+g+'<circle cx="60" cy="42" r="34" fill="none" stroke="#ffd21f" stroke-width="2.6"/>'+b+o+'<circle cx="60" cy="42" r="17" fill="#fff3b8" stroke="#e0a000" stroke-width="3"/><circle cx="60" cy="42" r="13.5" fill="none" stroke="#ffd21f" stroke-width="1.2"/>'+kEyes(41,false,60,.78)+'<path d="M52 24L55 17L60 22L65 17L68 24Z" fill="#ffd21f" stroke="#b8860b" stroke-width="1.3" stroke-linejoin="round"/>';};
+  CHARS['아이폰']=function(){var C=['#5bb8f5','#a5dcfb'],o='',k;for(k=0;k<8;k++){o+='<g transform="rotate('+(k*45)+' 60 42)"><ellipse cx="60" cy="17" rx="9" ry="14" fill="'+C[k%2]+'"'+kst(0,1.6)+'/></g>';}return '<path d="M60 62V86" stroke="#5fb87a" stroke-width="5" stroke-linecap="round"/><ellipse cx="46" cy="74" rx="11" ry="5" fill="#8ad99a" transform="rotate(-25 46 74)"/><ellipse cx="74" cy="76" rx="11" ry="5" fill="#8ad99a" transform="rotate(25 74 76)"/>'+o+'<rect x="44" y="22" width="32" height="40" rx="7" fill="#2b2f3a"'+kst(0,2)+'/><rect x="47" y="25" width="26" height="34" rx="4.5" fill="#a8dcfa"/><rect x="48.5" y="26.5" width="14" height="13" rx="3.5" fill="#4aa8ee"'+kst(0,1)+'/><circle cx="52.5" cy="30.5" r="2.4" fill="#2b2f3a"/><circle cx="58.5" cy="30.5" r="2.4" fill="#2b2f3a"/><circle cx="55.5" cy="35.5" r="2.4" fill="#2b2f3a"/><circle cx="52.5" cy="30.5" r=".8" fill="#fff"/><circle cx="58.5" cy="30.5" r=".8" fill="#fff"/><circle cx="55.5" cy="35.5" r=".8" fill="#fff"/><circle cx="68" cy="30" r="1.6" fill="#ffd54a"/>'+kEyes(50,false,60,.62)+'<path d="M52 28l-2 8" stroke="none"/>';};
+  (function(){var ST=[['#a55cff','#e6d2ff'],['#3a8bff','#cfe3ff'],['#ffd21f','#fff2b0'],['#ff4a5a','#ffc9ce'],['#3fcf6a','#c6f2d3'],['#ff9a2a','#ffdcb0']];ST.forEach(function(c,i){CHARS['스톤'+i]=function(){var o='',k;for(k=0;k<8;k++){o+='<g transform="rotate('+(k*45)+' 60 42)"><ellipse cx="60" cy="18" rx="9.5" ry="15" fill="#fffaf0"'+kst(0,1.8)+'/><ellipse cx="60" cy="18" rx="4" ry="10" fill="'+c[1]+'" opacity=".7"/></g>';}return '<path d="M60 62V86" stroke="#5fb87a" stroke-width="5" stroke-linecap="round"/><ellipse cx="46" cy="74" rx="11" ry="5" fill="#8ad99a" transform="rotate(-25 46 74)"/><ellipse cx="74" cy="76" rx="11" ry="5" fill="#8ad99a" transform="rotate(25 74 76)"/>'+o+'<circle cx="60" cy="42" r="21" fill="'+c[1]+'" opacity=".6"/><path d="M61 21C73 20 81 31 78 43C76 55 67 63 56 61C45 60 39 50 42 38C43 28 51 22 61 21Z" fill="'+c[0]+'"'+kst(0,2.2)+'/><path d="M50 30C54 25 62 24 68 26C62 28 56 32 52 40C47 40 46 34 50 30Z" fill="#fff" opacity=".42"/><path d="M70 44C72 52 66 59 57 59C63 55 68 50 70 44Z" fill="#000" opacity=".12"/><circle cx="47" cy="35" r="1.8" fill="#fff" opacity=".9"/>'+kEyes(44,false,60,.7);};});})();
+  CHARS['샤프']=function(){var C=['#ff8fb0','#ffc1d4'],o='',k;for(k=0;k<4;k++){o+='<g transform="rotate('+(45+k*90)+' 60 42)"><ellipse cx="60" cy="19" rx="8.5" ry="13" fill="'+C[k%2]+'"'+kst(0,1.6)+'/></g>';}return '<path d="M60 68V86" stroke="#5fb87a" stroke-width="5" stroke-linecap="round"/><ellipse cx="46" cy="74" rx="11" ry="5" fill="#8ad99a" transform="rotate(-25 46 74)"/><ellipse cx="74" cy="76" rx="11" ry="5" fill="#8ad99a" transform="rotate(25 74 76)"/><g transform="translate(60 42) scale(.82) translate(-60 -42)">'+SPD['벚꽃'](PK.red,'red')+'</g><g transform="translate(60 42) scale(1.0) translate(-60 -42)"><rect x="55.5" y="13" width="9" height="8" rx="2.5" fill="#c9d1dc"'+kst(0,1.4)+'/><defs><linearGradient id="shG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa6b6"/><stop offset=".28" stop-color="#f7fafd"/><stop offset=".5" stop-color="#c3ccd8"/><stop offset=".78" stop-color="#ffffff"/><stop offset="1" stop-color="#8f9bab"/></linearGradient></defs><rect x="52" y="20" width="16" height="22" rx="4" fill="url(#shG)"'+kst(0,2)+'/><rect x="52" y="41" width="16" height="11" fill="#5a6472"'+kst(0,1.6)+'/><path d="M53 44h14M53 47h14M53 50h14" stroke="#fff" stroke-width="1" opacity=".55"/><path d="M68 25v14" stroke="#c9d1dc" stroke-width="2.6" stroke-linecap="round"/><path d="M68 25v14" stroke="'+OL+'" stroke-width=".8" stroke-linecap="round" opacity=".5"/><path d="M53 52L67 52L63 61L57 61Z" fill="#c9d1dc"'+kst(0,1.6)+'/><rect x="58.4" y="61" width="3.2" height="5" rx="1" fill="#aab3c0"'+kst(0,1.2)+'/><path d="M60 66v3.5" stroke="#3a3f4a" stroke-width="1.4" stroke-linecap="round"/><path d="M55 23v7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M57 38l1.2-2M61 22.5l1-1.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>'+kEyes(32,false,60,.55)+'<path d="M52 13L55 6L60 11L65 6L68 13Z" fill="#ffd54a" stroke="#b8860b" stroke-width="1.2" stroke-linejoin="round"/></g>';};
   CHARS['게임기']=function(){return '<rect x="14" y="22" width="92" height="50" rx="14" fill="#23262e"'+kst(0,2)+'/><path d="M28 22H44V72H28Q14 72 14 58V36Q14 22 28 22Z" fill="#7fd8c8"'+kst(0,2)+'/><path d="M92 22H76V72H92Q106 72 106 58V36Q106 22 92 22Z" fill="#ffb8a0"'+kst(0,2)+'/><rect x="44" y="23.5" width="32" height="47" fill="#23262e"/><path d="M24 40h8M28 36v8" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="92" cy="38" r="3.6" fill="#fff"/><circle cx="99" cy="46" r="3.6" fill="#fff"/><path d="M96 10l2 5l5 2l-5 2l-2 5l-2-5l-5-2l5-2Z" fill="#ffd54a"'+kst(0,1)+'/><path d="M20 8l1.6 4l4 1.6l-4 1.6l-1.6 4l-1.6-4l-4-1.6l4-1.6Z" fill="#ff8fb8"'+kst(0,1)+'/>'+kEyes(44,false,60,.7,'#ffffff');};
-  CHARS['고양이']=function(){return '<g transform="translate(60 70) scale(.76) translate(-60 -70)">'+'<defs><clipPath id="cgHd"><ellipse cx="60" cy="52" rx="34" ry="28"/></clipPath></defs><path d="M30 40L29 13L52 27Z" fill="#fff"'+kst(0,2)+'/><path d="M90 40L91 13L68 27Z" fill="#fff"'+kst(0,2)+'/><path d="M34 34L33 20L45 28Z" fill="#ffc4d2"/><path d="M86 34L87 20L75 28Z" fill="#ffc4d2"/><ellipse cx="60" cy="52" rx="34" ry="28" fill="#fff"/><g clip-path="url(#cgHd)"><path d="M24 20L52 20L50 36Q38 40 24 46Z" fill="#ffb29a"/><path d="M72 20L98 20L98 40Q86 38 74 34Z" fill="#ffc98a"/></g><ellipse cx="60" cy="52" rx="34" ry="28" fill="none"'+kst(0,2)+'/><circle cx="37" cy="56" r="6" fill="#ffa3b3" opacity=".85"/><circle cx="83" cy="56" r="6" fill="#ffa3b3" opacity=".85"/><path d="M57 50h6l-3 3Z" fill="#ff8fa8"/>'+kEyes(46,false,60,1.4)+'</g>';};
+  CHARS['고양이']=function(){var fl='';for(var q=0;q<0;q++){var a=q*72-90;fl+='<circle cx="'+(61+Math.cos(a*Math.PI/180)*4.2).toFixed(1)+'" cy="'+(31+Math.sin(a*Math.PI/180)*4.2).toFixed(1)+'" r="3.1" fill="#ff8fb8" stroke="#d94f86" stroke-width=".9"/>';}return '<g transform="translate(60 78) scale(.7) translate(-60 -78)"><defs><clipPath id="cgHd"><ellipse cx="60" cy="52" rx="37" ry="30"/></clipPath></defs><path d="M27 42L26 14L53 28Z" fill="#fff"'+kst(0,2)+' stroke-linejoin="round"/><path d="M93 42L94 14L67 28Z" fill="#fff"'+kst(0,2)+' stroke-linejoin="round"/><path d="M32 36L31 22L45 30Z" fill="#ffc4d2"/><path d="M88 36L89 22L75 30Z" fill="#ffc4d2"/><ellipse cx="60" cy="52" rx="37" ry="30" fill="#fff"/><g clip-path="url(#cgHd)"><path d="M22 18L54 18L51 36Q38 40 22 46Z" fill="#ffb29a"/><path d="M70 18L100 18L100 40Q86 38 72 34Z" fill="#ffc98a"/></g><ellipse cx="60" cy="52" rx="37" ry="30" fill="none"'+kst(0,2)+'/><ellipse cx="46" cy="82" rx="9" ry="6" fill="#fff"'+kst(0,1.8)+'/><ellipse cx="74" cy="82" rx="9" ry="6" fill="#fff"'+kst(0,1.8)+'/><path d="M43 83v3M46 83v3M49 83v3M71 83v3M74 83v3M77 83v3" stroke="#ffb3c4" stroke-width="1.1" stroke-linecap="round"/><circle cx="37" cy="56" r="6" fill="#ffa3b3" opacity=".85"/><circle cx="83" cy="56" r="6" fill="#ffa3b3" opacity=".85"/><path d="M57 50h6l-3 3Z" fill="#ff8fa8"/>'+kEyes(46,false,60,1.4)+'</g>'+fl;};
   function flowerize(nm,pc){var f=CHARS[nm];if(!f||f.__fl)return;var g=function(){return '<path d="M60 70V84" stroke="#5fb87a" stroke-width="5" stroke-linecap="round"/><ellipse cx="46" cy="74" rx="11" ry="5" fill="#8ad99a" stroke="#3f8a55" stroke-width="1.2" transform="rotate(-20 46 74)"/><ellipse cx="74" cy="74" rx="11" ry="5" fill="#8ad99a" stroke="#3f8a55" stroke-width="1.2" transform="rotate(20 74 74)"/><g transform="translate(60 40) scale(.92) translate(-60 -46)">'+f()+'</g>';};g.__fl=1;CHARS[nm]=g;}
   flowerize('메론빵','#ffffff');flowerize('고양이','#ffffff');flowerize('푸딩요정','#ff8fb8');flowerize('졸린만두','#ff8fb8');flowerize('연어초밥','#ffffff');flowerize('사과귀염','#ffffff');flowerize('방울슬라임','#ffffff');flowerize('크림브륄레','#ffffff');flowerize('크림소다','#ffffff');flowerize('토끼모찌','#ff8fb8');flowerize('라무네','#ffffff');flowerize('게임기','#ffffff');flowerize('치킨','#ffffff');flowerize('붕어빵','#ffffff');flowerize('두쫀쿠','#ffffff');flowerize('고구마','#ffffff');flowerize('딸기','#ffffff');flowerize('라멘','#ffffff');
   function setIt(idx,name,key){var e=TREASURE.plant.items[idx];e[0]=name;e[1]='🌸';e.length=2;e.orig=key;}
@@ -943,20 +974,24 @@ function itemVis(k,i,sz){
   if(c==='opal')return v+'<ellipse cx="20" cy="20" rx="14" ry="11" fill="#e6def2" stroke="#c9bddb" stroke-width="1.5"/><circle cx="14" cy="18" r="3" fill="#9fd6e8"/><circle cx="24" cy="22" r="3.2" fill="#f3a9bd"/><circle cx="19" cy="15" r="2" fill="#bfe7c8"/></svg>';
   return v+'<polygon points="10,7 30,7 37,16 20,36 3,16" fill="'+c+'"/><polygon points="10,7 30,7 27,16 13,16" fill="#fff" opacity=".35"/><polygon points="3,16 13,16 20,36" fill="#000" opacity=".12"/><polygon points="37,16 27,16 20,36" fill="#000" opacity=".2"/><polyline points="3,16 37,16" stroke="#fff" stroke-opacity=".5" fill="none"/><polygon points="10,7 30,7 37,16 20,36 3,16" fill="none" stroke="#000" stroke-opacity=".18"/></svg>';
 }
-var RAR_NAME={norm:'일반',uncommon:'희귀',rare2:'레어',epic:'에픽',legend:'전설'};
-var RAR_PCT={legend:1,epic:3,rare2:5,uncommon:10,norm:81};
+var RAR_NAME={norm:'일반',uncommon:'희귀',rare2:'레어',epic:'에픽',legend:'전설',myth:'신화'};
+var RAR_PCT={myth:2,legend:1,epic:3,rare2:5,uncommon:10,norm:79};
 var RAR_MAP=(function(){var a=[],i,seed=20261116;for(i=0;i<100;i++)a.push(i);
   function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
   for(i=99;i>0;i--){var j=Math.floor(rnd()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}
   var m={},k=0;[['legend',1],['epic',3],['rare2',5],['uncommon',10]].forEach(function(x){for(var n=0;n<x[1];n++)m[a[k++]]=x[0];});return m;})();
 RAR_MAP[68]=RAR_MAP[2];RAR_MAP[2]='legend';(function(){var t=RAR_MAP[27];RAR_MAP[27]=RAR_MAP[63];RAR_MAP[63]=t;})();(function(){var t=RAR_MAP[42];RAR_MAP[42]=RAR_MAP[63];RAR_MAP[63]=t;})();delete RAR_MAP[23];RAR_MAP[30]='epic';(function(){var t=RAR_MAP[10];RAR_MAP[10]=RAR_MAP[73];RAR_MAP[73]=t;})();
+RAR_MAP[19]='rare2';RAR_MAP[30]='rare2';RAR_MAP[86]='uncommon';RAR_MAP[100]='epic';
+for(var _sj=101;_sj<=106;_sj++)RAR_MAP[_sj]='myth';
+RAR_MAP[107]='epic';
 function flowerRar(i){return RAR_MAP[i]||'norm';}
 applyNormals();
-var HV={legend:[1,1],epic:[3,1],rare2:[5,1],uncommon:[10,1]};
+var HV={myth:[3,1],legend:[1,1],epic:[3,1],rare2:[5,1],uncommon:[10,1]};
 function dayDiff(a,b){var x=a.split('-'),y=b.split('-');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/86400000);}
 function hvState(t,i){var h=HV[flowerRar(i)];if(!h)return null;var last=t.hv&&t.hv[i];var left=last?h[0]-dayDiff(last,todayKey()):0;return {gap:h[0],pts:h[1],left:left>0?left:0};}
 function rollFlower(){
-  var r=Math.random()*100,tier=r<1?'legend':r<4?'epic':r<9?'rare2':r<19?'uncommon':'norm',pool=[],i;
+  var r=Math.random()*100,tier=r<1?'legend':r<4?'epic':r<9?'rare2':r<19?'uncommon':r>=98?'myth':'norm',pool=[],i;
+  if(tier==='legend'){var gp=(tOf(DB.cur).got||{}).plant||{},all=true;for(i=101;i<=106;i++)if(!gp[i])all=false;if(!all)tier='norm';}
   for(i=0;i<PLANT_N;i++)if(flowerRar(i)===tier)pool.push(i);
   if(!pool.length)return Math.floor(Math.random()*PLANT_N);
   return pool[Math.floor(Math.random()*pool.length)];
@@ -976,8 +1011,8 @@ function pickItem(kind,n){
   else{var r=Math.random()<0.2?'rare':'norm';for(i=0;i<12;i++)if(rarOf(i)===r)idx.push(i);}
   return idx[Math.floor(Math.random()*idx.length)];
 }
-var SAMPLE_V=2,SAMPLE_R=[['연산 수력충전',20,[1,2,3,4,5],'math'],['교과 6-2 개념',20,[1,2,3,4,5],'math'],['교과 6-2 유형',20,[1,2,3,4,5],'math'],['심화 5-2 최상위',20,[1,2,3,4,5],'math'],['심화 5-2 점프왕',20,[1,2,3,4,5],'math'],['요약독해',20,[1,2,3,4,5],'kor'],['추론독해',20,[1,2,3,4,5],'kor'],['리딩',20,[1,2,3,4,5],'eng'],['리스닝',20,[1,2,3,4,5],'eng'],['문법',20,[1,2,3,4,5],'eng'],['롸이팅',20,[1,2,3,4,5],'eng'],['옥수수',20,[1,2,3,4,5],'hw'],['클카',20,[1,2,3,4,5],'hw']];
-function sampleList(){return SAMPLE_R.map(function(x){return {id:uid(),name:x[0],min:x[1],cat:x[3],days:x[2].slice(),sample:true};});}
+var SAMPLE_V=2,SAMPLE_R=[['심화',20,[1,2,3,4,5],'math','최상위 P78~80']];
+function sampleList(){return SAMPLE_R.map(function(x){return {id:uid(),name:x[0],min:x[1],cat:x[3],days:x[2].slice(),memo:x[4]||'',sample:true};});}
 function fbArr(v){if(Array.isArray(v))return v.filter(function(x){return x!==null&&x!==undefined;});if(v&&typeof v==='object')return Object.keys(v).map(function(k){return v[k];});return [];}
 function normalize(db){
   if(!Array.isArray(db.cats)||!db.cats.length)db.cats=JSON.parse(JSON.stringify(DEFAULT_CATS));
@@ -988,6 +1023,8 @@ function normalize(db){
   db.del=(db.del&&typeof db.del==='object'&&!Array.isArray(db.del))?db.del:{};
   db.notes=(db.notes&&typeof db.notes==='object')?db.notes:{};
   db.bonus=(db.bonus&&typeof db.bonus==='object'&&!Array.isArray(db.bonus))?db.bonus:{};
+  db.rhide=(db.rhide&&typeof db.rhide==='object'&&!Array.isArray(db.rhide))?db.rhide:{};
+  db.say=(db.say&&typeof db.say==='object'&&!Array.isArray(db.say))?db.say:{};
   db.profiles.forEach(function(p){
     var NP=db.notes[p.id];NP=(NP&&typeof NP==='object')?NP:{};db.notes[p.id]=NP;
     Object.keys(NP).forEach(function(dk){var arr=fbArr(NP[dk]).filter(function(n){return n&&typeof n==='object'&&typeof n.text==='string';});arr.forEach(function(n){n.tasks=fbArr(n.tasks).filter(function(t){return t&&typeof t==='object'&&typeof t.text==='string';});n.rest=typeof n.rest==='string'?n.rest:'';});if(arr.length)NP[dk]=arr;else delete NP[dk];});
@@ -1024,7 +1061,7 @@ function normalize(db){
 }
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
-var BKEY='skyRoutine.bak',BUILD='2026-11-28 b31';
+var BKEY='skyRoutine.bak',BUILD='2026-12-04 b86';
 function dbCnt(o){var n=0;try{(o.profiles||[]).forEach(function(p){n+=((o.routines&&o.routines[p.id])?Object.keys(o.routines[p.id]).length:0)+((o.logs&&o.logs[p.id])?Object.keys(o.logs[p.id]).length:0);});}catch(e){}return n;}
 function bkRead(){try{var a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
 function bkSnap(why,force,src){try{src=src||DB;var c=dbCnt(src);if(!c)return;var s=JSON.stringify(src);if(s.length>1500000)return;var a=bkRead(),last=a[0],key=s.replace(/"updated":\d+/,''),h=0,i;for(i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=key.length+':'+h;
@@ -1270,6 +1307,32 @@ function parseNote(text){
   }
   tasks.forEach(function(t){t.sub=t.sub.join('\n');});
   return {tasks:tasks,rest:lines.slice(end).join('\n').replace(/^\s*\n/,'').replace(/\n{3,}/g,'\n\n').trim()};
+}
+function momHash(c){var h1=0xdeadbeef,h2=0x41c6ce57,i,ch;c='drmom|'+c;for(i=0;i<c.length;i++){ch=c.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
+function isMom(){try{return !!(DB.mom&&DB.mom.h)&&localStorage.getItem('skyRoutine.mom')===DB.mom.h;}catch(e){return false;}}
+function sayOf(pid,key){var a=(DB.say&&DB.say[pid])||{},d=a[key];return (d&&typeof d==='object')?d:{};}
+function sayHtml(){
+  var pid=DB.cur,key=ui.date,S=sayOf(pid,key),isT=key===todayKey(),mom=isMom();
+  var sm=String(S.m||'').trim(),sk=String(S.k||'').trim(),hasMom=!!(DB.mom&&DB.mom.h)||!!sm;
+  var p=DB.profiles.filter(function(x){return x.id===pid;})[0]||{name:'나'};
+  var h='<div class="card saycard"><h2><span class="pico">'+memoIco(36,24)+'</span> '+(isT?'오늘':'이날')+'의 한마디</h2>';
+  if(hasMom){
+    h+='<div class="say-lbl"><span class="pico">'+memoIco(2,20)+'</span> 엄마의 한마디</div>';
+    if(mom)h+='<div class="say-row"><textarea id="saySM" maxlength="200" rows="2" placeholder="우리 아이에게 한마디를 남겨 주세요">'+esc(sm)+'</textarea><button type="button" class="btn sm" data-act="saysave" data-id="m">저장</button></div>';
+    else h+=sm?'<div class="say-bub">'+esc(sm)+'</div>':'<div class="say-bub say-empty">엄마의 한마디가 아직 없어요</div>';
+  }
+  h+='<div class="say-lbl"><span class="pico">'+memoIco(3,20)+'</span> '+esc(p.name)+'의 한마디</div>';
+  if(mom)h+=sk?'<div class="say-bub">'+esc(sk)+'</div>':'<div class="say-bub say-empty">아직 한마디가 없어요</div>';
+  else h+='<div class="say-row"><textarea id="saySK" maxlength="200" rows="2" placeholder="오늘 하루 한마디를 남겨 보세요">'+esc(sk)+'</textarea><button type="button" class="btn sm" data-act="saysave" data-id="k">저장</button></div>';
+  return h+'</div>';
+}
+function momCard(){
+  var set=!!(DB.mom&&DB.mom.h),me=isMom();
+  var h='<div class="card"><h2><span class="pico">'+memoIco(2,26)+'</span> 엄마 코드</h2><p class="sub">엄마 코드를 넣은 기기만 「엄마의 한마디」를 쓸 수 있어요. 아이 기기에는 넣지 마세요. 코드는 기기 연동 기록에 함께 저장돼서 다른 기기에도 전달돼요.</p>';
+  if(!set)h+='<label class="mlbl" for="momNew">새 엄마 코드 만들기</label><div class="addrow"><input id="momNew" class="txt" maxlength="30" placeholder="기억하기 쉬운 코드 (4자 이상)" autocomplete="off"><button type="button" class="btn sm" data-act="momset">만들기</button></div>';
+  else if(me)h+='<div class="muted" style="margin-bottom:8px">이 기기는 엄마로 인식돼요.</div><div class="addrow" style="margin-bottom:10px"><button type="button" class="btn ghost sm" data-act="momoff">엄마 인식 해제</button></div><label class="mlbl" for="momNew">엄마 코드 바꾸기</label><div class="addrow"><input id="momNew" class="txt" maxlength="30" placeholder="새 코드 (4자 이상)" autocomplete="off"><button type="button" class="btn sm" data-act="momset">바꾸기</button></div>';
+  else h+='<label class="mlbl" for="momIn">엄마 코드 입력</label><div class="addrow"><input id="momIn" class="txt" type="password" maxlength="30" placeholder="엄마 코드" autocomplete="off"><button type="button" class="btn sm" data-act="momlogin">확인</button></div>';
+  return h+'</div>';
 }
 function noteHtml(){
   var pid=DB.cur,key=ui.date,L=notesOf(pid,key),open=ui.noteOpen;
@@ -1519,6 +1582,7 @@ function renderCal(){
 function renderToday(){
   var pid=DB.cur,key=ui.date,isToday=key===todayKey(),tasks=tasksFor(pid,key),st=dayStats(pid,key),pct=st.total?Math.round(st.done/st.total*100):0,d=parseKey(key);
   var h='';
+  h+=sayHtml();
   h+=noteHtml();
   h+='<div class="card"><h2><span class="pico">'+memoIco(94,26)+'</span> 할 일</h2>';
   if(isToday)h+='<div class="cumbar">⏱ 오늘 누적 <b id="cumToday">'+fmt(todayAcc())+'</b></div>';
@@ -1600,10 +1664,12 @@ function renderStats(){
   return h+(sub==='cmp'?renderCmp():sub==='log'?renderLog():renderStatsWeek());
 }
 function renderCmp(){
-  var pid=DB.cur,today=todayKey(),N=ui.cmpRange||14,g={},order=[],i,k;
+  var pid=DB.cur,today=todayKey(),N=ui.cmpRange||14,g={},order=[],i,k,by=ui.cmpBy||'task',gm={},ord2=[],noMemo=0;
   for(i=0;i<N;i++){
     k=addDays(today,-i);
-    tasksFor(pid,k).forEach(function(t){var r=t.rec;if(!r||!r.done||r.skip||!(r.acc>0))return;var o=g[t.name];if(!o){o=g[t.name]={name:t.name,cat:t.cat,n:0,est:0,act:0};order.push(t.name);}o.n++;o.est+=t.min;o.act+=r.acc/60;});
+    tasksFor(pid,k).forEach(function(t){var r=t.rec;if(!r||!r.done||r.skip||!(r.acc>0))return;var o=g[t.name];if(!o){o=g[t.name]={name:t.name,cat:t.cat,n:0,est:0,act:0};order.push(t.name);}o.n++;o.est+=t.min;o.act+=r.acc/60;
+      var kk,nm2;if(by==='cat'){kk='c:'+catOf(t.cat).id;nm2=catOf(t.cat).name;}else if(by==='memo'){var mm=String(t.memo||'').trim();if(!mm){noMemo++;return;}kk='m:'+mm.toLowerCase();nm2=mm;}else{kk='t:'+t.name;nm2=t.name;}
+      var o2=gm[kk];if(!o2){o2=gm[kk]={name:nm2,n:0,est:0,act:0};ord2.push(kk);}o2.n++;o2.est+=t.min;o2.act+=r.acc/60;});
   }
   var plan=0,pred=0,predOk=false;
   tasksFor(pid,today).forEach(function(t){
@@ -1612,12 +1678,13 @@ function renderCmp(){
   });
   var h='<div class="card"><div class="cmphead"><h2>공부별 시간 비교</h2><span class="rng">'+[7,14,30].map(function(n){return '<button class="chip'+(N===n?' on':'')+'" data-act="cmprng" data-id="'+n+'">'+n+'일</button>';}).join('')+'</span></div>'+
     '<div class="stats2"><div class="fact"><div class="lbl">오늘 계획 합계</div><div class="val">'+fmtHM(plan)+'</div></div><div class="fact"><div class="lbl">최근 기록으로 예상</div><div class="val">'+(predOk?fmtHM(pred):'—')+'</div></div></div>'+
-    '<p class="muted" style="margin:0 0 12px">같은 공부를 3번 기록하면 비교해요.</p>';
-  if(!order.length)h+='<div class="empty">이 기간에 타이머로 잰 공부가 아직 없어요.</div>';
+    '<div class="rng" style="margin:0 0 10px">'+[['cat','라벨별'],['task','할 일별'],['memo','할 일 상세별']].map(function(x){return '<button class="chip'+(by===x[0]?' on':'')+'" data-act="cmpby" data-id="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'+
+    '<p class="muted" style="margin:0 0 12px">'+(by==='task'?'같은 공부를 3번 기록하면 비교해요.':by==='cat'?'같은 라벨의 할 일을 모아서 비교해요.':'할 일 상세가 같은 것끼리 모아서 비교해요.'+(noMemo?' (상세가 없는 '+noMemo+'건은 빠져요)':''))+'</p>';
+  if(!ord2.length)h+='<div class="empty">이 기간에 타이머로 잰 공부가 아직 없어요.</div>';
   else{
-    order.sort(function(a,b){return g[b].n-g[a].n||a.localeCompare(b,'ko');});
-    h+='<div class="cmpgrid">'+order.map(function(nm){
-      var o=g[nm],e=Math.round(o.est/o.n),a=Math.max(1,Math.round(o.act/o.n)),d=a-e;
+    ord2.sort(function(a,b){return gm[b].n-gm[a].n||gm[a].name.localeCompare(gm[b].name,'ko');});
+    h+='<div class="cmpgrid">'+ord2.map(function(kk){
+      var o=gm[kk],nm=o.name,e=Math.round(o.est/o.n),a=Math.max(1,Math.round(o.act/o.n)),d=a-e;
       var cls=d>0?'over':'less',tx=d===0?'예상과 같아요':'예상보다 '+Math.abs(d)+'분 '+(d>0?'더':'덜');
       return '<div class="cmpc"><div class="ch"><span>'+esc(nm)+'</span><small>'+o.n+'회</small></div><div class="cl">평균 예상 '+e+'분 &gt; 실제 '+a+'분</div><div class="cd '+cls+'">'+tx+'</div></div>';
     }).join('')+'</div>';
@@ -1682,7 +1749,7 @@ function giveWater(t,n){
 }
 function potSvg(g,sz){
   var st=g.done?4:stageOf(g.w),it=TREASURE.plant.items[g.flower],v='<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 120 120" aria-hidden="true">';
-  var PT={legend:['#f6c945','#e0a817','#a87400'],epic:['#a77bff','#8a5be0','#5a3aa8'],rare2:['#6fb4ff','#4b9be0','#2d63c9'],uncommon:['#6fd48a','#4fbf6a','#2f8a4a'],norm:['#c47b4e','#b06a3f','#7a4a2b']},pc=PT[g.done?flowerRar(g.flower):'norm']||PT.norm;
+  var PT={myth:['#ff8fb8','#d96aa0','#9a3a72'],legend:['#f6c945','#e0a817','#a87400'],epic:['#a77bff','#8a5be0','#5a3aa8'],rare2:['#6fb4ff','#4b9be0','#2d63c9'],uncommon:['#6fd48a','#4fbf6a','#2f8a4a'],norm:['#c47b4e','#b06a3f','#7a4a2b']},pc=PT[g.done?flowerRar(g.flower):'norm']||PT.norm;
   var pot='<path d="M32 84h56l-6 28H38z" fill="'+pc[0]+'"/><rect x="28" y="78" width="64" height="9" rx="4" fill="'+pc[1]+'"/><ellipse cx="60" cy="80" rx="28" ry="3" fill="'+pc[2]+'"/>';
   var plant='';
   if(st===0)plant='<ellipse cx="60" cy="78" rx="8" ry="4" fill="#8a5a36"/>';
@@ -1697,7 +1764,7 @@ function gardenHtml(t){
   var title=g.done?(TREASURE.plant.items[g.flower][0]+' 꽃 · 활짝 폈어요! <span class="rtag r-'+flowerRar(g.flower)+'">'+RAR_NAME[flowerRar(g.flower)]+'</span>'):'? 꽃 · '+STG[st];
   var line=g.done?'다음 물을 주면 새 씨앗을 심어요':'물 '+g.w+' / 20 · '+nm+'까지 '+nx+'번';
   return '<div class="garden"><div class="gpot">'+potSvg(g,130)+'</div><div><div class="tbt">'+title+'</div><div class="tbs">'+line+'</div>'+(g.done?'':'<div class="tbs">어떤 꽃이 필지는 비밀이에요</div>')+'</div></div>'+
-    '<p class="tbs" style="margin:0 0 4px;font-size:15px">지금까지 물 <b style="font-size:20px;color:var(--text)">'+g.total+'</b>번 (다 끝낸 날 영양제 포함)</p><p class="tbs" style="margin:0 0 16px;font-size:14.5px">할 일 1개마다 물 1번, 다 끝낸 날은 영양제로 물 +2. 20번이면 꽃이 펴요.</p><p class="tbs" style="margin:0 0 12px;font-size:13.5px">씨앗을 심을 때 등급이 정해져요: 전설 1%, 에픽 3%, 레어 5%, 희귀 10%, 일반 81%. 도감에서 핀 꽃을 눌러 수확해요: 전설 하루 1P, 에픽 3일에 1P, 레어 5일에 1P, 희귀 10일에 1P (일반 꽃은 포인트 없음).</p>';
+    '<p class="tbs" style="margin:0 0 4px;font-size:15px">지금까지 물 <b style="font-size:20px;color:var(--text)">'+g.total+'</b>번 (다 끝낸 날 영양제 포함)</p><p class="tbs" style="margin:0 0 16px;font-size:14.5px">할 일 1개마다 물 1번, 다 끝낸 날은 영양제로 물 +2. 20번이면 꽃이 펴요.</p><p class="tbs" style="margin:0 0 12px;font-size:13.5px">씨앗을 심을 때 등급이 정해져요: 신화 2%, 전설 1%, 에픽 3%, 레어 5%, 희귀 10%, 일반 79%. 도감에서 핀 꽃을 눌러 수확해요: 전설 하루 1P, 신화와 에픽 3일에 1P, 레어 5일에 1P, 희귀 10일에 1P (일반 꽃은 포인트 없음).</p>';
 }
 function giveItem(t,kk,dd,bonus){var ix=pickItem(kk,t.claims[kk]);t.claims[kk]++;t.got[kk][ix]=(t.got[kk][ix]||0)+1;lastNew=kk+ix;dd.items=dd.items||[];dd.items.push([kk,ix,bonus?1:0]);return TREASURE[kk].items[ix];}
 function syncTreasure(){
@@ -1747,6 +1814,7 @@ function cheerHtml(){
   if(st.done>0&&ui.cheer)return '<div class="tcheer"><div class="tbt">'+esc(ui.cheer)+' · 하나 끝! 👏</div></div>';
   return '';
 }
+function gotDate(ms){var d=new Date(+ms);if(!ms||isNaN(d))return '';function p2(n){return ('0'+n).slice(-2);}return p2(d.getFullYear()%100)+'.'+p2(d.getMonth()+1)+'.'+p2(d.getDate());}
 function treasureHtml(pid){
   var t=tOf(pid),k=t.sel,C=TREASURE[k],got=t.got[k],kinds=0,total=0,i;
   for(i=0;i<PLANT_N;i++)if(got[i]){kinds++;total+=got[i];}
@@ -1758,7 +1826,7 @@ function treasureHtml(pid){
   h+='<p class="muted" style="margin:0 0 14px">할 일 2개를 끝낼 때마다 '+C.noun+' 1개, 오늘 할 일을 모두 끝내면 보너스 상자가 열려요.</p>';}
   h+='<button type="button" class="notehd dexhd" data-act="dextoggle" aria-expanded="'+!!ui.dexOpen+'">📖 식물 도감<span class="nb">'+kinds+'/'+PLANT_N+'</span><span class="ar">'+(ui.dexOpen?'접기 ▲':'펼치기 ▼')+'</span></button>';
   if(!ui.dexOpen){lastNew=null;return h+'</div>';}
-  var RO={legend:0,epic:1,rare2:2,uncommon:3,norm:4},ord=[];
+  var RO={myth:-1,legend:0,epic:1,rare2:2,uncommon:3,norm:4},ord=[];
   for(i=0;i<PLANT_N;i++)ord.push(i);
   var dsort=ui.dexSort||'num',gat=t.gotAt||{};
   ord.sort(function(a,b){
@@ -1771,7 +1839,7 @@ function treasureHtml(pid){
   for(var oi=0;oi<ord.length;oi++){
     i=ord[oi];
     var r=flowerRar(i),real=got[i],g=real,lab=g?C.items[i][0]+(g>1?' ×'+g:''):(r==='norm'?'???':RAR_NAME[r]),hs=real&&k==='plant'?hvState(t,i):null,hb=hs?'<span class="hvb'+(hs.left?'':' ok')+'">'+(hs.left?(hs.left+'일 뒤'):'🧺 +'+hs.pts+'P')+'</span>':'';
-    h+='<'+(hs?'button type="button" data-act="harvest" data-id="'+i+'" aria-label="'+C.items[i][0]+' 수확하기"':'div')+' class="titem'+(g?' got':'')+(hs?' hv':'')+' '+r+(lastNew===k+i?' new':'')+'">'+(r!=='norm'?'<span class="rtag r-'+r+'">'+RAR_NAME[r]+'</span>':'')+(g>1?'<span class="tx">×'+g+'</span>':'')+'<span class="tm">'+(C.month?(i+1)+'월':'#'+(i+1))+'</span><span class="tc">'+(g?potSvg({w:20,flower:i,done:true},68):'?')+'</span><span class="tn2">'+(g?C.items[i][0]:lab)+'</span>'+hb+'</'+(hs?'button':'div')+'>';
+    h+='<'+(hs?'button type="button" data-act="harvest" data-id="'+i+'" aria-label="'+C.items[i][0]+' 수확하기"':'div')+' class="titem'+(g?' got':'')+(hs?' hv':'')+' '+r+(lastNew===k+i?' new':'')+'">'+(r!=='norm'?'<span class="rtag r-'+r+'">'+RAR_NAME[r]+'</span>':'')+(g>1?'<span class="tx">×'+g+'</span>':'')+'<span class="tm">'+(C.month?(i+1)+'월':'#'+(i+1))+'</span><span class="tc">'+(g?potSvg({w:20,flower:i,done:true},68):'?')+'</span><span class="tn2">'+(g?C.items[i][0]:lab)+'</span>'+(g&&k==='plant'?'<span class="tdt'+(gat[i]?'':' no')+'" data-act="dexdate" data-id="'+i+'" role="button" tabindex="0" aria-label="얻은 날짜 입력">'+(gat[i]?gotDate(gat[i])+' ✎':'날짜 입력 ✎')+'</span>':'')+hb+'</'+(hs?'button':'div')+'>';
   }
   lastNew=null;
   return h+'</div></div>';
@@ -1804,6 +1872,7 @@ function renderSettings(){
     return '<div class="row2"><div style="display:flex;gap:8px;align-items:center"><button type="button" class="chip emo'+(ui.pEmoEdit===p.id?' on':'')+'" data-act="pemoedit" data-id="'+p.id+'" aria-label="프로필 이모티콘 바꾸기" aria-pressed="'+(ui.pEmoEdit===p.id)+'">'+profIco(p.emoji,28)+'</button><input class="txt" data-chg="pname" data-id="'+p.id+'" value="'+esc(p.name)+'" maxlength="12" aria-label="이름"></div><div>'+
       (conf?'<span class="muted">기록이 모두 지워져요 </span><button class="btn sm danger" data-act="delprof2" data-id="'+p.id+'">삭제</button> <button class="btn sm ghost" data-act="delprofx">취소</button>':'<button class="ic del" data-act="delprof" data-id="'+p.id+'" aria-label="프로필 삭제">🗑️</button>')+'</div></div>';
   }).join('')+'</div>'+(ui.pEmoEdit?'<div class="cwrow" style="margin-top:10px"><span class="muted">이모티콘 고르기</span><div class="chips" id="pEmoE">'+pEmoChips('pemoset',(DB.profiles.filter(function(x){return x.id===ui.pEmoEdit;})[0]||{}).emoji)+'</div></div>':'')+'<div class="muted" style="margin:12px 0 6px">새 프로필 이모티콘</div><div class="chips" id="pEmoN">'+pEmoChips('pemonew',ui.pEmo||EMOJI[DB.profiles.length%EMOJI.length])+'</div><div class="addrow" style="margin-top:12px"><input id="pNew" class="txt" maxlength="12" placeholder="새 프로필 이름" aria-label="새 프로필 이름"><button class="btn" data-act="addprof">프로필 추가</button></div><p class="err" id="pErr"></p></div>';
+  h+=momCard();
   h+='<div class="card"><h2><span class="pico">'+memoIco(71,26)+'</span> 라벨</h2><p class="sub">할 일에 붙이는 라벨을 늘리거나 지울 수 있어요. 라벨을 지우면 그 라벨을 쓰던 할 일은 「기타」로 보여요.</p><div class="chips">'+DB.cats.map(function(c){return '<span class="chip lbl cc lc-'+lcOf(c)+(ui.colorEdit===c.id?' on':'')+'"><button class="lbn" data-act="coledit" data-id="'+c.id+'" aria-label="'+esc(c.name)+' 색 바꾸기" aria-pressed="'+(ui.colorEdit===c.id)+'">'+iconSvg(c.icon,16)+' '+esc(c.name)+'</button>'+(c.id==='etc'?'':'<button class="lbl-x" data-act="lbldel" data-id="'+c.id+'" aria-label="'+esc(c.name)+' 라벨 삭제">✕</button>')+'</span>';}).join('')+'</div>'+(ui.colorEdit&&catOf(ui.colorEdit).id===ui.colorEdit?'<div class="cwrow"><span class="muted">'+esc(catOf(ui.colorEdit).name)+' 색</span>'+colorChips(lcOf(catOf(ui.colorEdit)),'colset',ui.colorEdit)+'</div>':'<p class="muted" style="margin:-4px 0 12px">라벨을 누르면 색을 바꿀 수 있어요.</p>')+lblForm('s')+'</div>';
   h+='<div class="card"><h2><span class="pico">'+memoIco(35,26)+'</span> 쉬는 시간</h2><p class="sub">켜면 오늘 공부 타이머가 50분 쌓일 때마다 "조금 쉬었다 할까?"를 물어봐요. 쉬기로 하면 타이머가 멈추고 10분 쉬는 타이머가 돌아요. 끄면 아무것도 묻지 않아요.</p><div class="addrow"><button class="chip'+(DB.settings.brk?' on':'')+'" data-act="brktoggle">'+memoIco(35,18)+' 쉬는 시간 알림 '+(DB.settings.brk?'켜짐':'꺼짐')+'</button></div></div>';
   h+='<div class="card"><h2><span class="pico">'+memoIco(42,26)+'</span> 알림</h2><p class="sub">타이머가 예상 시간을 넘으면 알려주고, 할 일을 완료할 때도 소리가 나요. 소리를 끄면 둘 다 조용해져요. 화면이 꺼져 있거나 다른 앱을 쓰는 중엔 소리가 안 날 수 있어요.</p><div class="addrow"><button class="chip'+(DB.settings.sound?' on':'')+'" data-act="sound">'+sndIcon(DB.settings.sound)+' 소리 '+(DB.settings.sound?'켜짐':'꺼짐')+'</button><button class="btn ghost sm" data-act="sndtest" data-id="one">▶ 완료 소리 듣기</button><button class="btn ghost sm" data-act="sndtest" data-id="all">▶ 하루 완료 소리 듣기</button><button class="btn ghost sm" data-act="sndtest" data-id="time">▶ 시간 끝 소리 듣기</button><button class="chip'+(DB.settings.notify?' on':'')+'" data-act="notiperm">'+memoIco(42,18)+' 브라우저 알림 '+(DB.settings.notify?'켜짐':'꺼짐')+'</button></div></div>';
@@ -1826,10 +1895,11 @@ function renderSettings(){
   return h;
 }
 
-function recChip(r,act,i){var c=catOf(r.cat);return '<button class="chip rec" data-act="'+act+'" data-i="'+i+'">'+lbTag(r.cat)+esc(r.name)+' <span class="muted">'+r.min+'분</span></button>';}
+function recChip(r,act,i){var c=catOf(r.cat);var b='<button class="chip rec" data-act="'+act+'" data-i="'+i+'">'+lbTag(r.cat)+esc(r.name)+' <span class="muted">'+r.min+'분</span></button>';if(act!=='xrecent')return b;return '<span class="recw">'+b+'<button class="recx" data-act="rechide" data-i="'+i+'" aria-label="최근 목록에서 지우기">×</button></span>';}
+function recKey(n){return String(n).trim().toLowerCase();}
 function recentTasks(){
   var seen={},out=[];
-  function add(n,m,c){var key=String(n).trim().toLowerCase();if(!key||seen[key])return;seen[key]=1;out.push({name:n,min:m,cat:c||'etc'});}
+  function add(n,m,c){var key=recKey(n);if(!key||seen[key]||(DB.rhide&&DB.rhide[key]))return;seen[key]=1;out.push({name:n,min:m,cat:c||'etc'});}
   (DB.routines[DB.cur]||[]).forEach(function(r){add(r.name,r.min,r.cat);});
   var L=DB.logs[DB.cur]||{};
   Object.keys(L).sort().reverse().slice(0,60).forEach(function(k){(L[k].x||[]).forEach(function(x){add(x.name,x.min,x.cat);});});
@@ -1885,6 +1955,18 @@ function setActualMin(t,v){
   var tot=t.min*60;
   if(sec<tot)r.alerted=false;
   if(r.done){r.over=sec>tot;r.pts=PT_DONE+((sec>0&&!r.over)?PT_BONUS:0);}
+}
+function openDexDate(i){
+  var t=tOf(DB.cur),gat=t.gotAt||{},cur='';
+  if(gat[i]){var d=new Date(+gat[i]);cur=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  ui.dexDE=i;ui.modal={dexd:true};ui.menuKey=null;
+  var h='<div class="mback" id="mback"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" tabindex="-1">'+
+    '<div class="mhead"><h2 id="mTitle">얻은 날짜</h2><button class="mx" data-act="mclose" aria-label="닫기">✕</button></div>'+
+    '<p style="margin:0 0 12px"><b>'+esc(TREASURE.plant.items[i][0])+'</b>의 얻은 날짜를 골라 주세요.</p>'+
+    '<div style="display:flex;justify-content:center;margin:0 0 6px"><input type="date" id="dexDI" class="txt" style="width:180px;font-size:17px" value="'+cur+'" max="'+todayKey()+'"></div>'+
+    '<p class="err" id="dexErr"></p><div class="mfoot">'+(gat[i]?'<button class="btn ghost" data-act="dexdclr">지우기</button>':'')+'<button class="btn ghost" data-act="mclose">취소</button><button class="btn" data-act="dexdsave">저장</button></div></div></div>';
+  document.getElementById('modalRoot').innerHTML=h;
+  var mo=document.querySelector('#modalRoot .modal');if(mo)mo.focus();
 }
 function closeModal(){ui.modal=null;ui.menuKey=null;document.getElementById('modalRoot').innerHTML='';}
 function setModalMin(v){ui.modal.min=v;document.getElementById('mVal').textContent=v;document.getElementById('mRuler').innerHTML=rulerHtml(v);}
@@ -2028,6 +2110,7 @@ function addExtra(){
   var n=document.getElementById('xName').value.trim(),m=clampMin(document.getElementById('xMin').value),e=document.getElementById('xErr');
   if(!n){e.textContent='할 일 이름을 적어 주세요';return;}
   if(m===null){e.textContent='시간은 1~600분 사이로 넣어 주세요';return;}
+  if(DB.rhide)delete DB.rhide[recKey(n)];
   ensureLog(DB.cur,ui.date).x.push({id:uid(),name:n,min:m,cat:ui.xCat,memo:document.getElementById('xMemo').value.trim(),done:false,skip:false,acc:0,start:null,pts:0,over:false,alerted:false});
   save();render();toast('추가했어요');
 }
@@ -2049,7 +2132,7 @@ function addSampleRoutines(){
 }
 function addSampleRewards(){
   var L=DB.rewards[DB.cur];
-  [['게임 10분',50,'m:72'],['소정 방구 고르기',1000,'m:39'],['주말 영화 고르기',1000,'m:54']].forEach(function(s){L.push({id:uid(),name:s[0],cost:s[1],emoji:s[2],sample:true});});
+  [['게임 30분',150,'m:72'],['주말 영화 고르기',1000,'m:54']].forEach(function(s){L.push({id:uid(),name:s[0],cost:s[1],emoji:s[2],sample:true});});
   save();render();toast('샘플 보상을 넣었어요');
 }
 function checkOver(){
@@ -2141,6 +2224,9 @@ document.addEventListener('click',function(e){
   else if(a==='dnav'){ui.confirmReset=false;ui.confirmClear=false;ui.delKey=null;ui.date=d==='0'?todayKey():addDays(ui.date,+d);render();}
   else if(a==='dextoggle'){ui.dexOpen=!ui.dexOpen;render();}
   else if(a==='dexsort'){ui.dexSort=id;render();}
+  else if(a==='dexdate'){openDexDate(+id);}
+  else if(a==='dexdsave'){var di=document.getElementById('dexDI'),dv=di?di.value:'',de=document.getElementById('dexErr');if(!/^\d{4}-\d{2}-\d{2}$/.test(dv)){if(de)de.textContent='날짜를 골라 주세요';return;}if(dv>todayKey()){if(de)de.textContent='오늘보다 뒤 날짜는 넣을 수 없어요';return;}var tt=tOf(DB.cur);tt.gotAt=(tt.gotAt&&typeof tt.gotAt==='object')?tt.gotAt:{};tt.gotAt[ui.dexDE]=new Date(dv+'T12:00:00').getTime();closeModal();save();render();toast('얻은 날짜를 저장했어요');}
+  else if(a==='dexdclr'){var tc=tOf(DB.cur);tc.gotAt=(tc.gotAt&&typeof tc.gotAt==='object')?tc.gotAt:{};tc.gotAt[ui.dexDE]=0;closeModal();save();render();toast('날짜를 지웠어요');}
   else if(a==='dexall'){ui.dexAll=!ui.dexAll;render();}
   else if(a==='harvest'){
     var ht=tOf(DB.cur),hi=+id,tk=todayKey(),hs2=ht.got.plant[hi]?hvState(ht,hi):null;ht.hv=(ht.hv&&typeof ht.hv==='object'&&!Array.isArray(ht.hv))?ht.hv:{};
@@ -2155,6 +2241,10 @@ document.addEventListener('click',function(e){
     bonusList(DB.cur).push({id:uid(),date:ui.date,pts:bp,memo:bm,k:'m'});ui.bonusOpen=false;save();toast('⭐ 보너스 '+(bp>0?'+':'')+bp+'P');render();
   }
   else if(a==='bonusdel'){var bl=bonusList(DB.cur);DB.bonus[DB.cur]=bl.filter(function(b){return b.id!==id;});save();render();}
+  else if(a==='saysave'){var sx=document.getElementById(id==='m'?'saySM':'saySK'),sv=sx?sx.value.trim().slice(0,200):'';if(id==='m'&&!isMom()){toast('엄마 코드를 넣은 기기에서만 쓸 수 있어요');return;}if(id==='k'&&isMom()){toast('엄마 기기에서는 아이의 한마디를 저장할 수 없어요');return;}DB.say=DB.say||{};DB.say[DB.cur]=DB.say[DB.cur]||{};var sd=DB.say[DB.cur][ui.date];sd=DB.say[DB.cur][ui.date]=(sd&&typeof sd==='object')?sd:{};sd[id]=sv||' ';save();render();toast(sv?'한마디를 저장했어요':'한마디를 지웠어요');}
+  else if(a==='momset'){var mv=(document.getElementById('momNew')||{}).value;mv=(mv||'').trim();if(mv.length<4){toast('엄마 코드는 4자 이상으로 만들어 주세요');return;}DB.mom={h:momHash(mv),u:Date.now()};try{localStorage.setItem('skyRoutine.mom',DB.mom.h);}catch(e){}save();render();toast('엄마 코드를 저장했어요. 이 기기는 엄마로 인식돼요');}
+  else if(a==='momlogin'){var lv=(document.getElementById('momIn')||{}).value;lv=(lv||'').trim();if(DB.mom&&DB.mom.h&&momHash(lv)===DB.mom.h){try{localStorage.setItem('skyRoutine.mom',DB.mom.h);}catch(e){}render();toast('엄마로 인식됐어요');}else toast('엄마 코드가 달라요');}
+  else if(a==='momoff'){try{localStorage.removeItem('skyRoutine.mom');}catch(e){}render();toast('이 기기의 엄마 인식을 해제했어요');}
   else if(a==='notetoggle'){var nt0=document.getElementById('noteTxt');if(nt0)ui.noteDraft=nt0.value;ui.noteOpen=!ui.noteOpen;render();}
   else if(a==='noteadd'){var nt=document.getElementById('noteTxt'),tv=nt?nt.value.trim():'';if(!tv){toast('알림장 내용을 먼저 적어 주세요');if(nt)nt.focus();}else{var NL=notesOf(DB.cur,ui.date);var pn=parseNote(tv);NL.push({id:uid(),text:tv,at:Date.now(),tasks:pn.tasks,rest:pn.rest});DB.notes[DB.cur][ui.date]=NL;ui.noteDraft='';save();render();toast('알림장을 입력했어요');}}
   else if(a==='notechk'){var NC=notesOf(DB.cur,ui.date);NC.forEach(function(n){if(n.id===id)(n.tasks||[]).forEach(function(t){if(t.id===el.dataset.tid)t.done=!t.done;});});save();render();}
@@ -2165,6 +2255,7 @@ document.addEventListener('click',function(e){
   else if(a==='mclose')closeModal();
   else if(a==='mstep'){var v0=ui.modal.min,v1=(+d>0)?(Math.floor(v0/5)+1)*5:(Math.ceil(v0/5)-1)*5;setModalMin(Math.max(1,Math.min(600,v1)));}
   else if(a==='mtick')setModalMin(+el.dataset.v);
+  else if(a==='rechide'){var rh=recentTasks()[+el.dataset.i];if(rh){DB.rhide=DB.rhide||{};DB.rhide[recKey(rh.name)]=Date.now();save();render();}}
   else if(a==='xrecent'){var rx2=recentTasks()[+el.dataset.i];if(rx2){document.getElementById('xName').value=rx2.name;document.getElementById('xMin').value=rx2.min;ui.xCat=catOf(rx2.cat).id;var xc2=document.getElementById('xCats');if(xc2)xc2.innerHTML=catChips('x',ui.xCat);}}
   else if(a==='mrecent'){var rc2=ui.modal.recent[+el.dataset.i];if(rc2){document.getElementById('mName').value=rc2.name;setModalMin(rc2.min);ui.modal.cat=catOf(rc2.cat).id;document.getElementById('mCats').innerHTML=catChips('m',ui.modal.cat,true);}}
   else if(a==='mskip'){var ts=findTask(ui.modal.k);if(ts){skipTask(ts);}closeModal();render();}
@@ -2236,6 +2327,7 @@ document.addEventListener('click',function(e){
   else if(a==='brkskip'){endRest(true);}
   else if(a==='brkok'){resumeAfterRest();}
   else if(a==='cmprng'){ui.cmpRange=+id;render();}
+  else if(a==='cmpby'){ui.cmpBy=id;render();}
   else if(a==='dsort'){ui.doneSort=id;render();}
   else if(a==='rowdel'){ui.delKey=k;ui.menuKey=null;render();}
   else if(a==='rowdelx'){ui.delKey=null;render();}
