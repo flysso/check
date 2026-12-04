@@ -88,6 +88,11 @@
 
   .card{background:var(--card-bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:20px;margin-bottom:18px;border:1px solid var(--border);}
   .card h2{font-size:17px;display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .fh{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;}
+  .fh .chev{margin-left:auto;font-size:15px;opacity:.55;transition:transform .2s;}
+  .fcard.folded .chev{transform:rotate(-90deg);}
+  .fcard.folded .fbody{display:none;}
+  .fcard.folded h2{margin-bottom:0;}
   .card .sub{font-size:13.5px;color:var(--text-soft);margin:0 0 14px;}
   .card.mine{border:2px dashed var(--border-strong);background:var(--card-bg-soft);box-shadow:none;}
   .mine h3{font-size:16px;margin:0 0 10px;}
@@ -1061,7 +1066,7 @@ function normalize(db){
 }
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
-var BKEY='skyRoutine.bak',BUILD='2026-12-04 b86';
+var BKEY='skyRoutine.bak',BUILD='2026-12-04 b88';
 function dbCnt(o){var n=0;try{(o.profiles||[]).forEach(function(p){n+=((o.routines&&o.routines[p.id])?Object.keys(o.routines[p.id]).length:0)+((o.logs&&o.logs[p.id])?Object.keys(o.logs[p.id]).length:0);});}catch(e){}return n;}
 function bkRead(){try{var a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
 function bkSnap(why,force,src){try{src=src||DB;var c=dbCnt(src);if(!c)return;var s=JSON.stringify(src);if(s.length>1500000)return;var a=bkRead(),last=a[0],key=s.replace(/"updated":\d+/,''),h=0,i;for(i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=key.length+':'+h;
@@ -1668,8 +1673,8 @@ function renderCmp(){
   for(i=0;i<N;i++){
     k=addDays(today,-i);
     tasksFor(pid,k).forEach(function(t){var r=t.rec;if(!r||!r.done||r.skip||!(r.acc>0))return;var o=g[t.name];if(!o){o=g[t.name]={name:t.name,cat:t.cat,n:0,est:0,act:0};order.push(t.name);}o.n++;o.est+=t.min;o.act+=r.acc/60;
-      var kk,nm2;if(by==='cat'){kk='c:'+catOf(t.cat).id;nm2=catOf(t.cat).name;}else if(by==='memo'){var mm=String(t.memo||'').trim();if(!mm){noMemo++;return;}kk='m:'+mm.toLowerCase();nm2=mm;}else{kk='t:'+t.name;nm2=t.name;}
-      var o2=gm[kk];if(!o2){o2=gm[kk]={name:nm2,n:0,est:0,act:0};ord2.push(kk);}o2.n++;o2.est+=t.min;o2.act+=r.acc/60;});
+      var kk,nm2;if(by==='cat'){kk='c:'+catOf(t.cat).id;nm2=catOf(t.cat).name;}else if(by==='memo'){var mm=String(t.memo||'').trim();if(!mm){noMemo++;return;}kk='m:'+t.cat+'|'+t.name.toLowerCase()+'|'+mm.toLowerCase();nm2={cat:t.cat,name:t.name,memo:mm};}else{kk='t:'+t.cat+'|'+t.name;nm2={cat:t.cat,name:t.name};}
+      var o2=gm[kk];if(!o2){o2=gm[kk]={name:(typeof nm2==='string'?nm2:nm2.name),meta:(typeof nm2==='string'?null:nm2),n:0,est:0,act:0};ord2.push(kk);}o2.n++;o2.est+=t.min;o2.act+=r.acc/60;});
   }
   var plan=0,pred=0,predOk=false;
   tasksFor(pid,today).forEach(function(t){
@@ -1679,14 +1684,15 @@ function renderCmp(){
   var h='<div class="card"><div class="cmphead"><h2>공부별 시간 비교</h2><span class="rng">'+[7,14,30].map(function(n){return '<button class="chip'+(N===n?' on':'')+'" data-act="cmprng" data-id="'+n+'">'+n+'일</button>';}).join('')+'</span></div>'+
     '<div class="stats2"><div class="fact"><div class="lbl">오늘 계획 합계</div><div class="val">'+fmtHM(plan)+'</div></div><div class="fact"><div class="lbl">최근 기록으로 예상</div><div class="val">'+(predOk?fmtHM(pred):'—')+'</div></div></div>'+
     '<div class="rng" style="margin:0 0 10px">'+[['cat','라벨별'],['task','할 일별'],['memo','할 일 상세별']].map(function(x){return '<button class="chip'+(by===x[0]?' on':'')+'" data-act="cmpby" data-id="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'+
-    '<p class="muted" style="margin:0 0 12px">'+(by==='task'?'같은 공부를 3번 기록하면 비교해요.':by==='cat'?'같은 라벨의 할 일을 모아서 비교해요.':'할 일 상세가 같은 것끼리 모아서 비교해요.'+(noMemo?' (상세가 없는 '+noMemo+'건은 빠져요)':''))+'</p>';
+    '<p class="muted" style="margin:0 0 12px">'+(by==='task'?'라벨과 할 일이 같은 것끼리 모아서 비교해요.':by==='cat'?'같은 라벨의 할 일을 모아서 비교해요.':'라벨, 할 일, 상세가 모두 같은 것끼리 모아서 비교해요.'+(noMemo?' (상세가 없는 '+noMemo+'건은 빠져요)':''))+'</p>';
   if(!ord2.length)h+='<div class="empty">이 기간에 타이머로 잰 공부가 아직 없어요.</div>';
   else{
     ord2.sort(function(a,b){return gm[b].n-gm[a].n||gm[a].name.localeCompare(gm[b].name,'ko');});
     h+='<div class="cmpgrid">'+ord2.map(function(kk){
       var o=gm[kk],nm=o.name,e=Math.round(o.est/o.n),a=Math.max(1,Math.round(o.act/o.n)),d=a-e;
       var cls=d>0?'over':'less',tx=d===0?'예상과 같아요':'예상보다 '+Math.abs(d)+'분 '+(d>0?'더':'덜');
-      return '<div class="cmpc"><div class="ch"><span>'+esc(nm)+'</span><small>'+o.n+'회</small></div><div class="cl">평균 예상 '+e+'분 &gt; 실제 '+a+'분</div><div class="cd '+cls+'">'+tx+'</div></div>';
+      var ttl=o.meta?lbTag(o.meta.cat)+esc(o.meta.name)+(o.meta.memo?' <span class="muted">'+esc(o.meta.memo)+'</span>':''):esc(nm);
+      return '<div class="cmpc"><div class="ch"><span>'+ttl+'</span><small>'+o.n+'회</small></div><div class="cl">평균 예상 '+e+'분 &gt; 실제 '+a+'분</div><div class="cd '+cls+'">'+tx+'</div></div>';
     }).join('')+'</div>';
   }
   h+='<details class="basis"><summary>시간 계산 기준 보기</summary><p class="muted">타이머로 잰 할 일 중 완료한 것만 모아요. 같은 이름의 공부를 3번 이상 기록하면 평균 실제 시간으로 오늘 시간을 예상해요. 아직 3번 미만인 공부는 계획한 시간 그대로 더해요.</p></details></div>';
@@ -1865,19 +1871,24 @@ function renderRewards(){
 }
 
 function pEmoChips(act,cur){var si=icoIdx(cur,P_LEG),cat=ui.pCat||(typeof cur==='string'&&cur.indexOf('u:')===0?'내 그림':(si!==null&&MICO[si]?icoCat(si):'동물')),h=icoTabs('pcat',cat)+'<div class="chips" style="width:100%">',i,e;if(cat==='내 그림')h+=drawChips(act,cur,'pdraw');for(i=0;i<MICO.length;i++){if(cat==='내 그림'||icoCat(i)!==cat)continue;e='m:'+i;h+='<button type="button" class="chip emo pico'+((cur===e||si===i)?' on':'')+'" data-act="'+act+'" data-id="'+e+'" aria-pressed="'+(si===i)+'" aria-label="프로필 아이콘 '+MICO[i][0]+'" title="'+MICO[i][0]+'">'+memoIco(i,30)+'</button>';}return h+'</div>';}
+var FOLD_DEF={prof:0,mom:1,sync:1,auto:1};
+function foldGet(){try{return JSON.parse(localStorage.getItem('skyRoutine.fold')||'{}')||{};}catch(e){return {};}}
+function isFold(k){var f=foldGet();return f[k]!==undefined?!!f[k]:!!FOLD_DEF[k];}
+function foldWrap(k,html){var i=html.indexOf('</h2>');if(i<0)return html;var closed=isFold(k);var head=html.slice(0,i).replace('<div class="card"','<div class="card fcard'+(closed?' folded':'')+'"').replace('<h2>','<h2 class="fh" data-act="foldtog" data-id="'+k+'" role="button" aria-expanded="'+(closed?'false':'true')+'">')+'<span class="chev">\u25BE</span>';var body=html.slice(i+5,html.length-6);return head+'</h2><div class="fbody">'+body+'</div></div>';}
 function renderSettings(){
-  var h='<div class="card" id="profCard"><h2><span class="pico">'+memoIco(2,26)+'</span> 프로필</h2><p class="sub">아이마다 루틴·기록·포인트가 따로 저장돼요.</p><div class="list">';
+  var C={},h='<div class="card" id="profCard"><h2><span class="pico">'+memoIco(2,26)+'</span> 프로필</h2><p class="sub">아이마다 루틴·기록·포인트가 따로 저장돼요.</p><div class="list">';
   h+=DB.profiles.map(function(p){
     var conf=ui.confirmDel===p.id;
     return '<div class="row2"><div style="display:flex;gap:8px;align-items:center"><button type="button" class="chip emo'+(ui.pEmoEdit===p.id?' on':'')+'" data-act="pemoedit" data-id="'+p.id+'" aria-label="프로필 이모티콘 바꾸기" aria-pressed="'+(ui.pEmoEdit===p.id)+'">'+profIco(p.emoji,28)+'</button><input class="txt" data-chg="pname" data-id="'+p.id+'" value="'+esc(p.name)+'" maxlength="12" aria-label="이름"></div><div>'+
       (conf?'<span class="muted">기록이 모두 지워져요 </span><button class="btn sm danger" data-act="delprof2" data-id="'+p.id+'">삭제</button> <button class="btn sm ghost" data-act="delprofx">취소</button>':'<button class="ic del" data-act="delprof" data-id="'+p.id+'" aria-label="프로필 삭제">🗑️</button>')+'</div></div>';
   }).join('')+'</div>'+(ui.pEmoEdit?'<div class="cwrow" style="margin-top:10px"><span class="muted">이모티콘 고르기</span><div class="chips" id="pEmoE">'+pEmoChips('pemoset',(DB.profiles.filter(function(x){return x.id===ui.pEmoEdit;})[0]||{}).emoji)+'</div></div>':'')+'<div class="muted" style="margin:12px 0 6px">새 프로필 이모티콘</div><div class="chips" id="pEmoN">'+pEmoChips('pemonew',ui.pEmo||EMOJI[DB.profiles.length%EMOJI.length])+'</div><div class="addrow" style="margin-top:12px"><input id="pNew" class="txt" maxlength="12" placeholder="새 프로필 이름" aria-label="새 프로필 이름"><button class="btn" data-act="addprof">프로필 추가</button></div><p class="err" id="pErr"></p></div>';
-  h+=momCard();
-  h+='<div class="card"><h2><span class="pico">'+memoIco(71,26)+'</span> 라벨</h2><p class="sub">할 일에 붙이는 라벨을 늘리거나 지울 수 있어요. 라벨을 지우면 그 라벨을 쓰던 할 일은 「기타」로 보여요.</p><div class="chips">'+DB.cats.map(function(c){return '<span class="chip lbl cc lc-'+lcOf(c)+(ui.colorEdit===c.id?' on':'')+'"><button class="lbn" data-act="coledit" data-id="'+c.id+'" aria-label="'+esc(c.name)+' 색 바꾸기" aria-pressed="'+(ui.colorEdit===c.id)+'">'+iconSvg(c.icon,16)+' '+esc(c.name)+'</button>'+(c.id==='etc'?'':'<button class="lbl-x" data-act="lbldel" data-id="'+c.id+'" aria-label="'+esc(c.name)+' 라벨 삭제">✕</button>')+'</span>';}).join('')+'</div>'+(ui.colorEdit&&catOf(ui.colorEdit).id===ui.colorEdit?'<div class="cwrow"><span class="muted">'+esc(catOf(ui.colorEdit).name)+' 색</span>'+colorChips(lcOf(catOf(ui.colorEdit)),'colset',ui.colorEdit)+'</div>':'<p class="muted" style="margin:-4px 0 12px">라벨을 누르면 색을 바꿀 수 있어요.</p>')+lblForm('s')+'</div>';
-  h+='<div class="card"><h2><span class="pico">'+memoIco(35,26)+'</span> 쉬는 시간</h2><p class="sub">켜면 오늘 공부 타이머가 50분 쌓일 때마다 "조금 쉬었다 할까?"를 물어봐요. 쉬기로 하면 타이머가 멈추고 10분 쉬는 타이머가 돌아요. 끄면 아무것도 묻지 않아요.</p><div class="addrow"><button class="chip'+(DB.settings.brk?' on':'')+'" data-act="brktoggle">'+memoIco(35,18)+' 쉬는 시간 알림 '+(DB.settings.brk?'켜짐':'꺼짐')+'</button></div></div>';
-  h+='<div class="card"><h2><span class="pico">'+memoIco(42,26)+'</span> 알림</h2><p class="sub">타이머가 예상 시간을 넘으면 알려주고, 할 일을 완료할 때도 소리가 나요. 소리를 끄면 둘 다 조용해져요. 화면이 꺼져 있거나 다른 앱을 쓰는 중엔 소리가 안 날 수 있어요.</p><div class="addrow"><button class="chip'+(DB.settings.sound?' on':'')+'" data-act="sound">'+sndIcon(DB.settings.sound)+' 소리 '+(DB.settings.sound?'켜짐':'꺼짐')+'</button><button class="btn ghost sm" data-act="sndtest" data-id="one">▶ 완료 소리 듣기</button><button class="btn ghost sm" data-act="sndtest" data-id="all">▶ 하루 완료 소리 듣기</button><button class="btn ghost sm" data-act="sndtest" data-id="time">▶ 시간 끝 소리 듣기</button><button class="chip'+(DB.settings.notify?' on':'')+'" data-act="notiperm">'+memoIco(42,18)+' 브라우저 알림 '+(DB.settings.notify?'켜짐':'꺼짐')+'</button></div></div>';
+  C.prof=h;h='';
+  C.mom=momCard();
+  C.lbl='<div class="card"><h2><span class="pico">'+memoIco(71,26)+'</span> 라벨</h2><p class="sub">할 일에 붙이는 라벨을 늘리거나 지울 수 있어요. 라벨을 지우면 그 라벨을 쓰던 할 일은 「기타」로 보여요.</p><div class="chips">'+DB.cats.map(function(c){return '<span class="chip lbl cc lc-'+lcOf(c)+(ui.colorEdit===c.id?' on':'')+'"><button class="lbn" data-act="coledit" data-id="'+c.id+'" aria-label="'+esc(c.name)+' 색 바꾸기" aria-pressed="'+(ui.colorEdit===c.id)+'">'+iconSvg(c.icon,16)+' '+esc(c.name)+'</button>'+(c.id==='etc'?'':'<button class="lbl-x" data-act="lbldel" data-id="'+c.id+'" aria-label="'+esc(c.name)+' 라벨 삭제">✕</button>')+'</span>';}).join('')+'</div>'+(ui.colorEdit&&catOf(ui.colorEdit).id===ui.colorEdit?'<div class="cwrow"><span class="muted">'+esc(catOf(ui.colorEdit).name)+' 색</span>'+colorChips(lcOf(catOf(ui.colorEdit)),'colset',ui.colorEdit)+'</div>':'<p class="muted" style="margin:-4px 0 12px">라벨을 누르면 색을 바꿀 수 있어요.</p>')+lblForm('s')+'</div>';
+  C.brk='<div class="card"><h2><span class="pico">'+memoIco(35,26)+'</span> 쉬는 시간</h2><p class="sub">켜면 오늘 공부 타이머가 50분 쌓일 때마다 "조금 쉬었다 할까?"를 물어봐요. 쉬기로 하면 타이머가 멈추고 10분 쉬는 타이머가 돌아요. 끄면 아무것도 묻지 않아요.</p><div class="addrow"><button class="chip'+(DB.settings.brk?' on':'')+'" data-act="brktoggle">'+memoIco(35,18)+' 쉬는 시간 알림 '+(DB.settings.brk?'켜짐':'꺼짐')+'</button></div></div>';
+  C.noti='<div class="card"><h2><span class="pico">'+memoIco(42,26)+'</span> 알림</h2><p class="sub">타이머가 예상 시간을 넘으면 알려주고, 할 일을 완료할 때도 소리가 나요. 소리를 끄면 둘 다 조용해져요. 화면이 꺼져 있거나 다른 앱을 쓰는 중엔 소리가 안 날 수 있어요.</p><div class="addrow"><button class="chip'+(DB.settings.sound?' on':'')+'" data-act="sound">'+sndIcon(DB.settings.sound)+' 소리 '+(DB.settings.sound?'켜짐':'꺼짐')+'</button><button class="btn ghost sm" data-act="sndtest" data-id="one">▶ 완료 소리 듣기</button><button class="btn ghost sm" data-act="sndtest" data-id="all">▶ 하루 완료 소리 듣기</button><button class="btn ghost sm" data-act="sndtest" data-id="time">▶ 시간 끝 소리 듣기</button><button class="chip'+(DB.settings.notify?' on':'')+'" data-act="notiperm">'+memoIco(42,18)+' 브라우저 알림 '+(DB.settings.notify?'켜짐':'꺼짐')+'</button></div></div>';
   var syc=SY.code||'';
-  h+='<div class="card"><h2><span class="pico">'+memoIco(39,26)+'</span> 기기 연동</h2><p class="sub">태블릿과 폰이 같은 기록을 보게 해요. 두 기기에 <b>같은 코드</b>를 넣으면 돼요. 코드를 아는 사람은 기록을 볼 수 있으니 다른 사람에게 알려 주지 마세요.</p>'+
+  C.sync='<div class="card"><h2><span class="pico">'+memoIco(39,26)+'</span> 기기 연동</h2><p class="sub">태블릿과 폰이 같은 기록을 보게 해요. 두 기기에 <b>같은 코드</b>를 넣으면 돼요. 코드를 아는 사람은 기록을 볼 수 있으니 다른 사람에게 알려 주지 마세요.</p>'+
     '<label class="mlbl" for="syCodeI">동기화 코드</label><div class="addrow"><input id="syCodeI" class="txt" maxlength="48" placeholder="코드를 붙여 넣거나 새로 만들기" value="'+esc(syc)+'" autocomplete="off"><button class="btn ghost sm" data-act="sygen">새 코드 만들기</button></div>'+
     '<div class="addrow" style="margin-top:12px">'+(SY.on?'<button class="btn warn sm" data-act="syoff">연동 끄기</button>':'<button class="btn" data-act="syon">연동 켜기</button>')+'<button class="btn ghost sm" data-act="sycopy">연동 정보 복사</button>'+(SY.on?'<button class="btn ghost sm" data-act="sysync">지금 맞추기</button>':'')+'</div>'+
     '<p class="sysmsg'+(SY.bad?' bad':'')+'" id="syStat">'+esc(SY.on?(SY.msg||'연동 중'):'연동이 꺼져 있어요')+'</p>'+
@@ -1888,11 +1899,13 @@ function renderSettings(){
     h+='<div class="tip" style="margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warning-light);font-size:14px">프로필 '+o.profiles.length+'명 · 기록 '+days+'일치를 불러올까요? <b>지금 있는 데이터는 모두 바뀌어요.</b><div class="addrow" style="margin-top:10px"><button class="btn warn sm" data-act="importgo">덮어쓰기</button><button class="btn ghost sm" data-act="importcancel">취소</button></div></div>';
   }
   h+='<p class="err" id="iErr"></p></div>';
+  C.bak=h;h='';
   var bks=bkRead();
-  h+='<div class="card"><h2><span class="pico">'+memoIco(44,26)+'</span> 자동 백업</h2><p class="sub">기록이 바뀔 때마다(할 일 완료, 이벤트 추가 등) 이 기기가 자동으로 저장해 두고, 서버 기록을 받아오기 전에도 저장해요. 최근 12개가 남아요. 기록이 사라졌다면 사라지기 전 시각을 골라 복구하세요. 복구하기 직전 상태도 따로 저장돼요.</p>'+
+  C.auto='<div class="card"><h2><span class="pico">'+memoIco(44,26)+'</span> 자동 백업</h2><p class="sub">기록이 바뀔 때마다(할 일 완료, 이벤트 추가 등) 이 기기가 자동으로 저장해 두고, 서버 기록을 받아오기 전에도 저장해요. 최근 12개가 남아요. 기록이 사라졌다면 사라지기 전 시각을 골라 복구하세요. 복구하기 직전 상태도 따로 저장돼요.</p>'+
     (bks.length?'<div class="list">'+bks.map(function(b,i){var d=new Date(b.t);return '<div class="row2"><span>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+pad(d.getHours())+':'+pad(d.getMinutes())+' <span class="muted">'+esc(b.why||'')+', 기록 '+(b.c||0)+'개</span></span><button class="btn sm ghost" data-act="bkrestore" data-i="'+i+'">복구</button></div>';}).join('')+'</div>':'<p class="muted">아직 저장된 백업이 없어요.</p>')+
-    '<p class="muted" style="font-size:12px;margin-top:10px">앱 버전 '+BUILD+'</p></div>';
-  return h;
+    '</div>';
+  var ver='<p class="muted" style="font-size:12px;margin:6px 4px 20px">앱 버전 '+BUILD+'</p>';
+  return foldWrap('prof',C.prof)+C.lbl+C.noti+C.brk+foldWrap('sync',C.sync)+C.bak+foldWrap('mom',C.mom)+foldWrap('auto',C.auto)+ver;
 }
 
 function recChip(r,act,i){var c=catOf(r.cat);var b='<button class="chip rec" data-act="'+act+'" data-i="'+i+'">'+lbTag(r.cat)+esc(r.name)+' <span class="muted">'+r.min+'분</span></button>';if(act!=='xrecent')return b;return '<span class="recw">'+b+'<button class="recx" data-act="rechide" data-i="'+i+'" aria-label="최근 목록에서 지우기">×</button></span>';}
@@ -2471,6 +2484,7 @@ document.addEventListener('click',function(e){
     ui.confirmDel=null;normalize(DB);save();render();toast('프로필을 지웠어요');
   }
   else if(a==='sndtest'){primeSnd();if(id==='time'){stopAllSnd();if(doneSnd)doneSnd.pause();playSnd(getTimeSnd());}else if(id==='all'){if(doneSnd)doneSnd.pause();playSnd(getSnd(true));}else{stopAllSnd();playSnd(getSnd(false));}if(!DB.settings.sound)toast('지금은 소리가 꺼져 있어서 완료할 때는 안 나와요');}
+  else if(a==='foldtog'){var fo=foldGet();fo[id]=isFold(id)?0:1;try{localStorage.setItem('skyRoutine.fold',JSON.stringify(fo));}catch(e){}render();}
   else if(a==='brktoggle'){DB.settings.brk=!DB.settings.brk;if(!DB.settings.brk){var bq=brkSt();if(bq.st!=='none'){bq.st='none';bq.end=0;}brkClose();}else{brkSt().mark=todayAcc();}save();render();toast(DB.settings.brk?'쉬는 시간 알림을 켰어요':'쉬는 시간 알림을 껐어요');}
   else if(a==='sound'){DB.settings.sound=!DB.settings.sound;if(DB.settings.sound){audio();beep();}save();render();}
   else if(a==='notiperm'){
