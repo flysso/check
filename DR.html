@@ -88,6 +88,8 @@
 
   .card{background:var(--card-bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:20px;margin-bottom:18px;border:1px solid var(--border);}
   .card h2{font-size:17px;display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .xrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-weight:700;font-size:14px;}
+  .exambar{display:inline-block;margin:0 0 8px;padding:4px 12px;border-radius:999px;background:var(--warning-light);font-size:13px;font-weight:700;}
   .fh{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;}
   .fh .chev{margin-left:auto;font-size:15px;opacity:.55;transition:transform .2s;}
   .fcard.folded .chev{transform:rotate(-90deg);}
@@ -994,12 +996,27 @@ applyNormals();
 var HV={myth:[3,1],legend:[1,1],epic:[3,1],rare2:[5,1],uncommon:[10,1]};
 function dayDiff(a,b){var x=a.split('-'),y=b.split('-');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/86400000);}
 function hvState(t,i){var h=HV[flowerRar(i)];if(!h)return null;var last=t.hv&&t.hv[i];var left=last?h[0]-dayDiff(last,todayKey()):0;return {gap:h[0],pts:h[1],left:left>0?left:0};}
-function rollFlower(){
-  var r=Math.random()*100,tier=r<1?'legend':r<4?'epic':r<9?'rare2':r<19?'uncommon':r>=98?'myth':'norm',pool=[],i;
-  if(tier==='legend'){var gp=(tOf(DB.cur).got||{}).plant||{},all=true;for(i=101;i<=106;i++)if(!gp[i])all=false;if(!all)tier='norm';}
-  for(i=0;i<PLANT_N;i++)if(flowerRar(i)===tier)pool.push(i);
+function rollFlower(t){
+  t=t||tOf(DB.cur);var gp=(t.got&&t.got.plant)||{};
+  var r=Math.random()*100,tier=r<1?'legend':r<4?'epic':r<9?'rare2':r<19?'uncommon':r>=98?'myth':'norm',pool=[],full=[],i;
+  if(tier==='legend'){var all=true;for(i=101;i<=106;i++)if(!gp[i])all=false;if(!all)tier='norm';}
+  for(i=0;i<PLANT_N;i++)if(flowerRar(i)===tier){full.push(i);if(!gp[i])pool.push(i);}
+  if(!pool.length)pool=full;
   if(!pool.length)return Math.floor(Math.random()*PLANT_N);
   return pool[Math.floor(Math.random()*pool.length)];
+}
+function dupFix(t,pid){
+  var gp=t.got.plant,list=[],i,q,hs=0;
+  Object.keys(gp).map(Number).sort(function(a,b){return a-b;}).forEach(function(k){var c=+gp[k]||0;for(q=1;q<c;q++)list.push(k);if(c>1)gp[k]=1;});
+  for(i=0;i<String(pid).length;i++)hs+=String(pid).charCodeAt(i);
+  t.gotAt=(t.gotAt&&typeof t.gotAt==='object')?t.gotAt:{};
+  list.forEach(function(k,n){
+    var tier=flowerRar(k),pool=[],x;
+    for(x=0;x<PLANT_N;x++)if(flowerRar(x)===tier&&!gp[x])pool.push(x);
+    if(!pool.length){gp[k]=(gp[k]||1)+1;return;}
+    var pick=pool[(hs+n*7919)%pool.length];gp[pick]=1;t.gotAt[pick]=Date.now();
+  });
+  t.dupv=1;
 }
 function rarOf(i){return 'norm';}
 function tOf(pid){
@@ -1008,6 +1025,7 @@ function tOf(pid){
   t.got=t.got||{};t.claims=t.claims||{};t.days=t.days||{};
   T_ORDER.forEach(function(k){t.got[k]=t.got[k]||{};t.claims[k]=t.claims[k]||0;});
   t.sel='plant';
+  if(!t.dupv)dupFix(t,pid);
   return t;
 }
 function pickItem(kind,n){
@@ -1029,6 +1047,7 @@ function normalize(db){
   db.notes=(db.notes&&typeof db.notes==='object')?db.notes:{};
   db.bonus=(db.bonus&&typeof db.bonus==='object'&&!Array.isArray(db.bonus))?db.bonus:{};
   db.rhide=(db.rhide&&typeof db.rhide==='object'&&!Array.isArray(db.rhide))?db.rhide:{};
+  db.xper=(db.xper&&typeof db.xper==='object'&&!Array.isArray(db.xper))?db.xper:{};
   db.say=(db.say&&typeof db.say==='object'&&!Array.isArray(db.say))?db.say:{};
   db.profiles.forEach(function(p){
     var NP=db.notes[p.id];NP=(NP&&typeof NP==='object')?NP:{};db.notes[p.id]=NP;
@@ -1066,7 +1085,7 @@ function normalize(db){
 }
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
-var BKEY='skyRoutine.bak',BUILD='2026-12-04 b88';
+var BKEY='skyRoutine.bak',BUILD='2026-12-07 b90';
 function dbCnt(o){var n=0;try{(o.profiles||[]).forEach(function(p){n+=((o.routines&&o.routines[p.id])?Object.keys(o.routines[p.id]).length:0)+((o.logs&&o.logs[p.id])?Object.keys(o.logs[p.id]).length:0);});}catch(e){}return n;}
 function bkRead(){try{var a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
 function bkSnap(why,force,src){try{src=src||DB;var c=dbCnt(src);if(!c)return;var s=JSON.stringify(src);if(s.length>1500000)return;var a=bkRead(),last=a[0],key=s.replace(/"updated":\d+/,''),h=0,i;for(i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=key.length+':'+h;
@@ -1167,10 +1186,16 @@ function beep(){if(!DB.settings.sound||!AC)return;try{[0,0.25,0.5].forEach(funct
 /* ---------- data helpers ---------- */
 function peekLog(pid,key){return (DB.logs[pid]||{})[key]||null;}
 function ensureLog(pid,key){DB.logs[pid]=DB.logs[pid]||{};var l=DB.logs[pid][key]=DB.logs[pid][key]||{t:{},x:[]};if(!l.h)l.h={};return l;}
+function examActive(pid,key){var X=(DB.xper&&DB.xper[pid])||{},on=false;Object.keys(X).forEach(function(k){if(k.slice(0,10)<=key&&key<=String(X[k]))on=true;});return on;}
+function examToggle(pid){
+  DB.xper=DB.xper||{};var X=DB.xper[pid]=DB.xper[pid]||{},td=todayKey();
+  if(examActive(pid,td)){Object.keys(X).forEach(function(k){if(k.slice(0,10)<=td&&String(X[k])>=td)X[k]=addDays(td,-1);});return false;}
+  X[td+'_'+Date.now().toString(36)]='9999-12-31';return true;
+}
 function tasksFor(pid,key){
-  var wd=parseKey(key).getDay(),out=[],log=peekLog(pid,key);
+  var wd=parseKey(key).getDay(),out=[],log=peekLog(pid,key),xon=examActive(pid,key);
   var seen={};
-  (DB.routines[pid]||[]).concat((DB.oldr&&DB.oldr[pid])||[]).forEach(function(r){seen[r.id]=1;if(r.days.indexOf(wd)<0||(r.from&&key<r.from)||(r.to&&key>r.to)||(log&&log.h&&log.h[r.id]))return;var mo=(log&&log.m&&log.m[r.id]!==undefined);out.push({kind:'r',id:r.id,name:r.name,min:r.min,cat:r.cat||'etc',sample:!!r.sample,memo:mo?log.m[r.id]:(r.memo||''),memoEdited:mo,rec:(log&&log.t[r.id])||null});});
+  (DB.routines[pid]||[]).concat((DB.oldr&&DB.oldr[pid])||[]).forEach(function(r){seen[r.id]=1;if(r.days.indexOf(wd)<0||(r.from&&key<r.from)||(r.to&&key>r.to)||(log&&log.h&&log.h[r.id]))return;if(!!r.exam!==xon&&!(log&&log.t&&log.t[r.id]&&log.t[r.id].done))return;var mo=(log&&log.m&&log.m[r.id]!==undefined);out.push({kind:'r',id:r.id,name:r.name,min:r.min,cat:r.cat||'etc',sample:!!r.sample,memo:mo?log.m[r.id]:(r.memo||''),memoEdited:mo,rec:(log&&log.t[r.id])||null});});
   if(log&&key<todayKey())Object.keys(log.t).forEach(function(id){var t=log.t[id];if(seen[id]||!t||!t.done||(log.h&&log.h[id]))return;if(log.x.some(function(x){return x.id===id;}))return;out.push({kind:'o',id:id,name:'지워진 루틴',min:Math.max(1,Math.round((+t.acc||0)/60)),cat:'etc',sample:false,memo:'',memoEdited:false,rec:t});});
   if(log)log.x.forEach(function(x){out.push({kind:'x',id:x.id,name:x.name,min:x.min,cat:x.cat||'etc',sample:false,memo:x.memo||'',memoEdited:false,rec:x});});
   return out;
@@ -1590,6 +1615,7 @@ function renderToday(){
   h+=sayHtml();
   h+=noteHtml();
   h+='<div class="card"><h2><span class="pico">'+memoIco(94,26)+'</span> 할 일</h2>';
+  if(examActive(pid,key))h+='<div class="exambar">📝 시험 루틴으로 보는 중</div>';
   if(isToday)h+='<div class="cumbar">⏱ 오늘 누적 <b id="cumToday">'+fmt(todayAcc())+'</b></div>';
   if(isToday&&tasks.length)h+=bannerHtml()+cheerHtml();
   h+=bonusHtml(pid);
@@ -1617,18 +1643,21 @@ function renderToday(){
 }
 
 function renderRoutines(){
-  var pid=DB.cur,list=(DB.routines[pid]||[]),sel=ui.rwDay,ed=ui.editId?list.filter(function(r){return r.id===ui.editId;})[0]:null;
-  var h='<div class="card"><h2>🗓️ 요일별 루틴</h2><p class="sub">요일마다 반복할 루틴을 만들어 두면, 그날 <b class="hl">오늘 탭</b>에 자동으로 나타나요.</p><div class="chips">';
+  var pid=DB.cur,xm=ui.rMode==='exam',xon=examActive(pid,todayKey()),list=(DB.routines[pid]||[]).filter(function(r){return !!r.exam===xm;}),sel=ui.rwDay,ed=ui.editId?list.filter(function(r){return r.id===ui.editId;})[0]:null;
+  var h='<div class="card"><div class="chips">'+[['normal','평소 루틴'],['exam','시험 루틴']].map(function(x){return '<button class="chip'+((x[0]==='exam')===xm?' on':'')+'" data-act="rmode" data-id="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'+
+    '<div class="xrow"><span>'+(xon?'📝 지금 시험 루틴을 쓰고 있어요':'지금은 평소 요일 루틴을 쓰고 있어요')+'</span><button type="button" class="btn sm'+(xon?' warn':'')+'" data-act="examtog">'+(xon?'평소 루틴으로 돌아가기':'시험 루틴으로 바꾸기')+'</button></div>'+
+    '<p class="muted" style="margin:8px 0 0">시험 루틴으로 바꾸면 오늘부터 평소 요일 루틴 대신 시험 루틴이 오늘 탭에 나와요. 평소 루틴은 그대로 남아 있어요.</p></div>';
+  h+='<div class="card"><h2>'+(xm?'📝 시험 루틴':'🗓️ 요일별 루틴')+'</h2><p class="sub">'+(xm?'시험 기간에 할 루틴을 요일별로 만들어 두세요. 위에서 「시험 루틴으로 바꾸기」를 누르면 그날 <b class="hl">오늘 탭</b>에 나타나요.':'요일마다 반복할 루틴을 만들어 두면, 그날 <b class="hl">오늘 탭</b>에 자동으로 나타나요.')+'</p><div class="chips">';
   h+=ORDER.map(function(d){var n=list.filter(function(r){return r.days.indexOf(d)>-1;}).length;return '<button class="chip'+(d===sel?' on':'')+'" data-act="rwday" data-d="'+d+'">'+WD[d]+(n?' · '+n:'')+'</button>';}).join('')+'</div>';
   var items=list.filter(function(r){return r.days.indexOf(sel)>-1;});
   if(!items.length){
-    h+='<div class="empty">'+WD[sel]+'요일에는 루틴이 없어요.</div>';
-    if(!list.length)h+='<div style="text-align:center"><button class="btn warn" data-act="sampleR">샘플 루틴 넣어보기</button></div>';
+    h+='<div class="empty">'+WD[sel]+'요일에는 '+(xm?'시험 ':'')+'루틴이 없어요.</div>';
+    if(!list.length&&!xm)h+='<div style="text-align:center"><button class="btn warn" data-act="sampleR">샘플 루틴 넣어보기</button></div>';
   }else{
     h+='<div class="list">'+items.map(function(r){return '<div class="row2"><div><div class="nm">'+lbTag(r.cat)+''+esc(r.name)+(r.memo?' <span class="tmemo">'+esc(r.memo)+'</span>':'')+'</div><div class="ds">'+r.min+'분 · '+daysText(r.days)+'</div></div><div><button class="ic" data-act="editr" data-id="'+r.id+'" aria-label="수정">✏️</button><button class="ic del" data-act="delr" data-id="'+r.id+'" aria-label="삭제">🗑️</button></div></div>';}).join('')+'</div>';
   }
   h+='</div>';
-  h+='<div class="card mine"><h3>'+(ed?'✏️ 루틴 수정':'＋ 새 루틴 만들기')+'</h3><div class="addrow"><input id="rName" class="txt" maxlength="40" placeholder="루틴 이름 (예: 독서)" value="'+(ed?esc(ed.name):'')+'" aria-label="루틴 이름">'+stepper('rMin',ed?ed.min:20)+'</div>';
+  h+='<div class="card mine"><h3>'+(ed?'✏️ 루틴 수정':(xm?'＋ 새 시험 루틴 만들기':'＋ 새 루틴 만들기'))+'</h3><div class="addrow"><input id="rName" class="txt" maxlength="40" placeholder="루틴 이름 (예: 독서)" value="'+(ed?esc(ed.name):'')+'" aria-label="루틴 이름">'+stepper('rMin',ed?ed.min:20)+'</div>';
   h+='<input id="rMemo" class="txt" style="width:100%;margin:8px 0" maxlength="80" placeholder="📝 할 일 상세 (선택, 예: 최상위 P78~80)" value="'+(ed?esc(ed.memo||''):'')+'" aria-label="루틴 할 일 상세">';
   h+='<div class="daysel" id="rCats">'+catChips('r',ui.formCat)+'</div>'+lblForm('r');
   h+='<div class="daysel" id="rDays">'+ORDER.map(function(d){return '<button class="chip'+(ui.formDays.indexOf(d)>-1?' on':'')+'" data-act="dayt" data-d="'+d+'">'+WD[d]+'</button>';}).join('')+'</div>';
@@ -1739,15 +1768,17 @@ var lastNew=null;
 var STG=['씨앗','새싹','줄기','꽃봉오리','꽃'],STG_AT=[0,1,7,14,20];
 function stageOf(w){return w>=20?4:w>=14?3:w>=7?2:w>=1?1:0;}
 function gOf(t){
-  if(!t.garden||typeof t.garden!=='object')t.garden={w:0,flower:rollFlower(),done:false,total:0};
+  if(!t.garden||typeof t.garden!=='object')t.garden={w:0,flower:rollFlower(t),done:false,total:0};
   t.garden.w=+t.garden.w||0;t.garden.total=+t.garden.total||0;
   if(!(t.garden.flower>=0&&t.garden.flower<PLANT_N))t.garden.flower=0;
+  var g0=t.garden;
+  if(!g0.done&&t.got&&t.got.plant&&t.got.plant[g0.flower]){var gt=flowerRar(g0.flower),pl=[],xi;for(xi=0;xi<PLANT_N;xi++)if(flowerRar(xi)===gt&&!t.got.plant[xi])pl.push(xi);if(pl.length)g0.flower=pl[(g0.total*31+g0.flower)%pl.length];}
   return t.garden;
 }
 function giveWater(t,n){
   var g=gOf(t),msg=null;
   for(var i=0;i<n;i++){
-    if(g.done){g.w=0;g.done=false;g.flower=rollFlower();}
+    if(g.done){g.w=0;g.done=false;g.flower=rollFlower(t);}
     g.w++;g.total++;
     if(g.w>=20){g.done=true;t.got.plant[g.flower]=(t.got.plant[g.flower]||0)+1;t.gotAt=(t.gotAt&&typeof t.gotAt==='object')?t.gotAt:{};t.gotAt[g.flower]=Date.now();t.claims.plant++;lastNew='plant'+g.flower;msg='🌸 '+(flowerRar(g.flower)==='norm'?'':RAR_NAME[flowerRar(g.flower)]+' ')+TREASURE.plant.items[g.flower][0]+' 꽃이 폈어요!';}
   }
@@ -1913,7 +1944,7 @@ function recKey(n){return String(n).trim().toLowerCase();}
 function recentTasks(){
   var seen={},out=[];
   function add(n,m,c){var key=recKey(n);if(!key||seen[key]||(DB.rhide&&DB.rhide[key]))return;seen[key]=1;out.push({name:n,min:m,cat:c||'etc'});}
-  (DB.routines[DB.cur]||[]).forEach(function(r){add(r.name,r.min,r.cat);});
+  var xa=examActive(DB.cur,todayKey());(DB.routines[DB.cur]||[]).forEach(function(r){if(!!r.exam!==xa)return;add(r.name,r.min,r.cat);});
   var L=DB.logs[DB.cur]||{};
   Object.keys(L).sort().reverse().slice(0,60).forEach(function(k){(L[k].x||[]).forEach(function(x){add(x.name,x.min,x.cat);});});
   return out.slice(0,8);
@@ -2134,7 +2165,7 @@ function saveRoutine(){
   if(!ui.formDays.length){e.textContent='요일을 하나 이상 골라 주세요';return;}
   var list=DB.routines[DB.cur],rmemo=document.getElementById('rMemo').value.trim();
   if(ui.editId){var r=list.filter(function(x){return x.id===ui.editId;})[0];if(r)editRoutine(DB.cur,r,{name:n,min:m,cat:ui.formCat,days:ui.formDays.slice(),memo:rmemo});ui.editId=null;}
-  else list.push({id:uid(),name:n,min:m,cat:ui.formCat,memo:rmemo,days:ui.formDays.slice(),from:todayKey()});
+  else{var nr={id:uid(),name:n,min:m,cat:ui.formCat,memo:rmemo,days:ui.formDays.slice(),from:todayKey()};if(ui.rMode==='exam')nr.exam=true;list.push(nr);}
   ui.formDays=[ui.rwDay];ui.formCat='subj';save();render();toast('저장했어요');
 }
 function addSampleRoutines(){
@@ -2417,6 +2448,8 @@ document.addEventListener('click',function(e){
   else if(a==='delx'){var p=k.split(':'),log=ensureLog(DB.cur,ui.date);log.x=log.x.filter(function(x){return x.id!==p.slice(1).join(':');});ui.menuKey=null;save();render();}
   else if(a==='step'){var inp=document.getElementById(el.dataset.t),v=parseInt(inp.value,10);if(isNaN(v))v=20;inp.value=Math.max(1,Math.min(600,v+(+d)));}
   else if(a==='addx')addExtra();
+  else if(a==='rmode'){ui.rMode=id==='exam'?'exam':'normal';ui.editId=null;ui.formDays=[ui.rwDay];render();}
+  else if(a==='examtog'){var xo=examToggle(DB.cur);save();render();toast(xo?'시험 루틴으로 바꿨어요':'평소 루틴으로 돌아왔어요');}
   else if(a==='rwday'){ui.rwDay=+d;if(!ui.editId)ui.formDays=[+d];render();}
   else if(a==='dayt'){var n=+d,i=ui.formDays.indexOf(n);if(i>-1)ui.formDays.splice(i,1);else ui.formDays.push(n);el.classList.toggle('on',i===-1);}
   else if(a==='saver')saveRoutine();
