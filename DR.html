@@ -1118,7 +1118,7 @@ function normalize(db){
 }
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
-var BKEY='skyRoutine.bak',BUILD='2026-12-28 b137';
+var BKEY='skyRoutine.bak',BUILD='2026-12-28 b138';
 function dbCnt(o){var n=0;try{(o.profiles||[]).forEach(function(p){n+=((o.routines&&o.routines[p.id])?Object.keys(o.routines[p.id]).length:0)+((o.logs&&o.logs[p.id])?Object.keys(o.logs[p.id]).length:0);});}catch(e){}return n;}
 function bkRead(){try{var a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
 function bkSnap(why,force,src){try{src=src||DB;var c=dbCnt(src);if(!c)return;var s=JSON.stringify(src);if(s.length>1500000)return;var a=bkRead(),last=a[0],key=s.replace(/"updated":\d+/,''),h=0,i;for(i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=key.length+':'+h;
@@ -1660,7 +1660,7 @@ function stkLayerHtml(){
 function stkCardHtml(){
   var life=ui.tab==='life',ed=!!ui.stkEdit,sel=ed&&ui.stkSel&&stkList().some(function(t){return t.id===ui.stkSel;}),cat=ui.stkCat||(life?'생활':'이벤트'),CATS=(life?['생활']:[]).concat(['이벤트','동물','음식','소품']).concat(life?['도감']:[]).concat(['내 그림']),tgt=life?'계획표':'달력';
   if(!life&&(cat==='도감'||cat==='생활'))cat='이벤트';
-  var h='<div class="card mine stkcard"><h3><span class="pico">'+memoIco(92,24)+'</span> '+tgt+' 꾸미기</h3><div class="addrow"><button class="btn sm" data-act="stkedit">'+(ed?memoIco(61,18)+' 꾸미기 끝내기':memoIco(36,18)+' 꾸미기 시작')+'</button>'+(ed&&stkList().length?'<button class="btn ghost sm" data-act="stkclear">모두 지우기</button>':'')+(ed&&life?'<button class="btn ghost sm" data-act="lppos0">위치 리셋</button>':'')+'</div>';
+  var h='<div class="card mine stkcard"><h3><span class="pico">'+memoIco(92,24)+'</span> '+tgt+' 꾸미기</h3><div class="addrow"><button class="btn sm" data-act="stkedit">'+(ed?memoIco(61,18)+' 꾸미기 끝내기':memoIco(36,18)+' 꾸미기 시작')+'</button>'+(ed&&stkList().length?'<button class="btn ghost sm" data-act="stkclear">모두 지우기</button>':'')+(ed&&life&&ui.lpSel?'<span style="display:inline-flex;gap:4px;align-items:center">'+(ui.lpSel.split('|')[1]==='t'?'글씨':'그림')+' 크기 <button class="btn sm" data-act="lpsz" data-id="m">작게</button><button class="btn sm" data-act="lpsz" data-id="p">크게</button></span>':'')+(ed&&life?'<button class="btn ghost sm" data-act="lppos0">위치 리셋</button>':'')+'</div>';
   if(!ed)return h+'<p class="muted" style="margin:8px 0 0">이모지를 '+tgt+' 위에 올려서 '+(life?'생활계획표':'이번 달 달력')+'를 꾸밀 수 있어요'+(life?'. 도감에서 얻은 꽃도 쓸 수 있어요':'')+'</p></div>';
   h+='<p class="muted" style="margin:8px 0 0">이모지를 누르면 '+tgt+' 위에 올라가요. 끌어서 옮기고, 오른쪽 아래 동그라미로 크기, 왼쪽 위 동그라미로 방향을 바꿔요</p>';
   h+='<div class="stkbar"><button class="btn ghost sm" data-act="stksize" data-d="0.85"'+(sel?'':' disabled')+'>－작게</button><button class="btn ghost sm" data-act="stksize" data-d="1.18"'+(sel?'':' disabled')+'>＋크게</button><button class="btn ghost sm" data-act="stkrot" data-d="-15"'+(sel?'':' disabled')+'>↺왼쪽</button><button class="btn ghost sm" data-act="stkrot" data-d="15"'+(sel?'':' disabled')+'>↻오른쪽</button><button class="btn ghost sm" data-act="stkflip"'+(sel?'':' disabled')+'>↔좌우</button><button class="btn ghost sm" data-act="stkdelsel"'+(sel?'':' disabled')+'>🗑지우기</button></div>';
@@ -1821,14 +1821,15 @@ function lpSvg(mk,withStk){
     var sp=lpSpan(b),s=sp[0],d=sp[1],ic=(typeof b.i==='string'&&b.i)?b.i:'',nm=(b.n||'').trim();
     if(d<120){small.push({b:b,s:s,d:d});return;}
     var rr=d>=180?R*0.62:R*0.7,pt=d>=1439.5?[cx,cy-R*0.55]:lpPol(cx,cy,rr,s+d/2),sz=d>=180?36:30,hasI=ic&&lpIcon(ic,0,0,sz);
-    var po=lpOff(b.id);
+    var po=lpOff(b.id),sz0=sz;sz=sz*po.is;
     if(hasI)h+=lpDGI(mk,b.id,lpIcon(ic,pt[0]-sz/2+po.ix,pt[1]-sz/2-(nm?9:0)+po.iy,sz));
-    if(nm){var t=nm.length>7?nm.slice(0,7)+'…':nm;h+='<text'+lpDG(mk,b.id,'t')+' x="'+(pt[0]+po.tx).toFixed(1)+'" y="'+(pt[1]+po.ty+(hasI?sz/2:4)).toFixed(1)+'" text-anchor="middle" font-size="14" fill="#2b3a4a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">'+esc(t)+'</text>';}
+    if(nm){var t=nm.length>7?nm.slice(0,7)+'…':nm;h+='<text'+lpDG(mk,b.id,'t')+' x="'+(pt[0]+po.tx).toFixed(1)+'" y="'+(pt[1]+po.ty+(hasI?sz/2:4)).toFixed(1)+'" text-anchor="middle" font-size="'+(14*po.ts).toFixed(1)+'" fill="#2b3a4a" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">'+esc(t)+'</text>';}
   });
   var nl=0;
   small.forEach(function(o,k){
     var mid=o.s+o.d/2,th=mid/1440*360,nm=(o.b.n||'').trim(),ic=(typeof o.b.i==='string'&&o.b.i)?o.b.i:'',arc=function(r){return r*o.d/1440*2*Math.PI;},
       wide=o.d>=45,rI=R-13,isz=Math.max(12,Math.min(wide?26:22,arc(rI)*1.05)),lane=wide?-1:(nl++%2),fs=wide?Math.max(10,Math.min(11.5,arc(70)*0.8)):Math.max(9,Math.min(12.5,arc(lane?130:80)*0.9)),r0=wide?62:(lane?106:46),r1=wide?rI-isz/2-3:(lane?rI-isz/2-3:102),w1=lpW1(nm),fs=Math.max(7,Math.min(fs,(r1-r0)/Math.max(1,w1))),mc=Math.max(1,Math.floor((r1-r0)/(fs*1.02))),t=w1*fs>(r1-r0)+0.5?nm.slice(0,Math.max(1,mc-(mc>2?1:0)))+(mc>2?'…':''):nm,P=lpPol(cx,cy,r0,mid),po=lpOff(o.b.id),flip=th>180,ang=flip?th+90:th-90;
+    fs*=po.ts;isz*=po.is;
     P=[P[0]+po.tx,P[1]+po.ty];
     if(nm)h+='<text'+lpDG(mk,o.b.id,'t')+' transform="rotate('+ang.toFixed(1)+' '+P[0].toFixed(1)+' '+P[1].toFixed(1)+')" x="'+P[0].toFixed(1)+'" y="'+P[1].toFixed(1)+'" dy=".35em" text-anchor="'+(flip?'end':'start')+'" font-size="'+fs.toFixed(1)+'" fill="#2b3a4a" stroke="#ffffff" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">'+esc(t)+'</text>';
     if(ic){var tw=lpW1(t)*fs;var ri=nm?Math.min(rI,r0+tw+isz/2+4):rI,Q=lpPol(cx,cy,ri,mid);h+=lpDGI(mk,o.b.id,lpIcon(ic,Q[0]-isz/2+po.ix,Q[1]-isz/2+po.iy,isz));}
@@ -1881,9 +1882,10 @@ function renderLife(){
   return h;
 }
 function lpStartEdit(id){var eb=((lpData().blocks)||[]).filter(function(b){return b.id===id;})[0];if(!eb)return;ui.lpEdit=id;ui.lpIco=eb.i||'';ui.lpColor=eb.c||LP_COL[0];ui.lpCat=null;ui.lpDS=eb.s;ui.lpDE=eb.e;ui.lpPick=null;ui.stkEdit=false;ui.stkSel=null;render();var lf=document.getElementById('lpForm');if(lf&&lf.scrollIntoView)lf.scrollIntoView({behavior:'smooth',block:'center'});}
-function lpOff(id){var o=((lpData().pos)||{})[id]||{};return {tx:+o.tx||0,ty:+o.ty||0,ix:+o.ix||0,iy:+o.iy||0};}
-function lpDG(mk,id,k){return (mk&&ui.stkEdit)?' data-drag="'+id+'|'+k+'"':'';}
-function lpDGI(mk,id,str){return (mk&&ui.stkEdit&&str)?'<g data-drag="'+id+'|i">'+str+'</g>':str;}
+function lpOff(id){var o=((lpData().pos)||{})[id]||{};return {tx:+o.tx||0,ty:+o.ty||0,ix:+o.ix||0,iy:+o.iy||0,ts:+o.ts||1,is:+o.is||1};}
+function lpSelOn(id,k){return ui.stkEdit&&ui.lpSel===id+'|'+k;}
+function lpDG(mk,id,k){return (mk&&ui.stkEdit)?' data-drag="'+id+'|'+k+'"'+(lpSelOn(id,k)?' style="filter:drop-shadow(0 0 3px #2a8fd0)"':''):'';}
+function lpDGI(mk,id,str){return (mk&&ui.stkEdit&&str)?'<g data-drag="'+id+'|i"'+(lpSelOn(id,'i')?' style="filter:drop-shadow(0 0 3px #2a8fd0)"':'')+'>'+str+'</g>':str;}
 function lpRefresh(){var b=document.getElementById('lpSvgBox');if(b)b.innerHTML=lpSvg(true);}
 function lpSet(fn){DB.life=DB.life||{};var L=DB.life[DB.cur]=DB.life[DB.cur]||{title:'',sub:'',blocks:[]};if(!L.blocks)L.blocks=[];L.blocks=L.blocks.filter(function(b){return b&&!b.x;});fn(L);L.blocks=(L.blocks||[]).filter(function(b){return b&&!b.x;});if(!L.blocks.length)L.blocks=[{id:'_clr',x:1}];save();}
 function lpImage(){
@@ -2341,15 +2343,15 @@ var lpMv=null;
 document.addEventListener('pointerdown',function(e){
   if(ui.tab!=='life'||!ui.stkEdit||!e.target.closest)return;var d=e.target.closest('#lpSvgBox [data-drag]'),ch=document.getElementById('lpChart'),sv=ch&&ch.querySelector('svg');if(!d||!sv)return;
   var p=d.getAttribute('data-drag').split('|'),o=lpOff(p[0]),r=sv.getBoundingClientRect();
-  lpMv={id:p[0],k:p[1],x:e.clientX,y:e.clientY,ox:p[1]==='t'?o.tx:o.ix,oy:p[1]==='t'?o.ty:o.iy,w:r.width};
+  ui.lpSel=p[0]+'|'+p[1];lpMv={mv:0,id:p[0],k:p[1],x:e.clientX,y:e.clientY,ox:p[1]==='t'?o.tx:o.ix,oy:p[1]==='t'?o.ty:o.iy,w:r.width};
   try{ch.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();
 });
 document.addEventListener('pointermove',function(e){
-  if(!lpMv)return;var L=DB.life[DB.cur];if(!L)return;L.pos=L.pos||{};var q=L.pos[lpMv.id]=L.pos[lpMv.id]||{tx:0,ty:0,ix:0,iy:0},k=lpMv.k,f=400/lpMv.w;
-  q[k+'x']=Math.round((lpMv.ox+(e.clientX-lpMv.x)*f)*10)/10;q[k+'y']=Math.round((lpMv.oy+(e.clientY-lpMv.y)*f)*10)/10;
+  if(!lpMv)return;var L=DB.life[DB.cur];if(!L)return;L.pos=L.pos||{};var q=L.pos[lpMv.id]=L.pos[lpMv.id]||{tx:0,ty:0,ix:0,iy:0,ts:1,is:1},k=lpMv.k,f=400/lpMv.w;
+  lpMv.mv=1;q[k+'x']=Math.round((lpMv.ox+(e.clientX-lpMv.x)*f)*10)/10;q[k+'y']=Math.round((lpMv.oy+(e.clientY-lpMv.y)*f)*10)/10;
   lpRefresh();e.preventDefault();
 });
-function lpMvEnd(){if(lpMv){lpMv=null;lpSet(function(L){});}}
+function lpMvEnd(){if(lpMv){lpMv=null;lpSet(function(L){});render();}}
 document.addEventListener('pointerup',lpMvEnd);document.addEventListener('pointercancel',lpMvEnd);
 function lpDragEnd(){lpDrag=false;}
 document.addEventListener('pointerup',lpDragEnd);document.addEventListener('pointercancel',lpDragEnd);
@@ -2672,7 +2674,7 @@ document.addEventListener('click',function(e){
     DB.ddays=DB.ddays||{};(DB.ddays[DB.cur]=DB.ddays[DB.cur]||[]).push({id:uid(),name:dn,date:dt,c:Date.now(),dd:!!document.getElementById('ddChk').checked,ico:(ui.ddF&&ui.ddF.ico!=null)?ui.ddF.ico:null,col:(ui.ddF&&ui.ddF.col)||null});ui.ddF=null;ui.ddPick=false;save();render();toast(document.getElementById('ddChk')&&0?'':'추가했어요');}
   else if(a==='ddsort'){var ls=(DB.ddays&&DB.ddays[DB.cur])||[];ls.forEach(function(x,i){if(x.c==null)x.c=i;});
     ls.sort(k==='date'?function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.c-b.c);}:function(a,b){return a.c-b.c;});save();render();toast(k==='date'?'날짜순으로 정렬했어요':'등록순으로 정렬했어요');}
-  else if(a==='stkedit'){ui.stkEdit=!ui.stkEdit;ui.stkSel=null;if(ui.stkEdit){ui.lpEdit=null;ui.lpPick=null;ui.lpAsk=false;}render();}
+  else if(a==='stkedit'){ui.stkEdit=!ui.stkEdit;ui.stkSel=null;ui.lpSel=null;if(ui.stkEdit){ui.lpEdit=null;ui.lpPick=null;ui.lpAsk=false;}render();}
   else if(a==='stkdraw'){if(myDraws().length>=30){toast('내 그림은 30개까지예요. 안 쓰는 그림을 지워 주세요');return;}openDraw();}
   else if(a==='mydel'){var ml=myDraws(),mi;for(mi=0;mi<ml.length;mi++)if(ml[mi].id===id){ml.splice(mi,1);break;}save();render();toast('그림을 지웠어요');}
   else if(a==='stkcat'){ui.stkCat=id;render();}
@@ -2819,8 +2821,9 @@ document.addEventListener('click',function(e){
   }
   else if(a==='lpimg')lpImage();
   else if(a==='lpex'){lpExample();ui.lpAsk=false;render();toast('예시를 불러왔어요');}
-  else if(a==='lppos0'){lpSet(function(L){var P=L.pos||{};Object.keys(P).forEach(function(k){P[k]={tx:0,ty:0,ix:0,iy:0};});L.pos=P;});render();toast('위치를 처음대로 되돌렸어요');}
-  else if(a==='lpclear'){if(!ui.lpAsk){ui.lpAsk=true;render();}else{lpSet(function(L){L.blocks=[];var P=L.pos||{};Object.keys(P).forEach(function(k){P[k]={tx:0,ty:0,ix:0,iy:0};});L.pos=P;});ui.lpAsk=false;ui.lpEdit=null;render();toast('비웠어요');}}
+  else if(a==='lpsz'){var sp0=(ui.lpSel||'').split('|');if(sp0.length===2){lpSet(function(L){L.pos=L.pos||{};var q=L.pos[sp0[0]]=L.pos[sp0[0]]||{tx:0,ty:0,ix:0,iy:0,ts:1,is:1},kk=sp0[1]==='t'?'ts':'is',v=(+q[kk]||1)*(id==='p'?1.15:1/1.15);q[kk]=Math.round(Math.max(0.5,Math.min(3,v))*100)/100;});render();}}
+  else if(a==='lppos0'){lpSet(function(L){var P=L.pos||{};Object.keys(P).forEach(function(k){P[k]={tx:0,ty:0,ix:0,iy:0,ts:1,is:1};});L.pos=P;});render();toast('위치를 처음대로 되돌렸어요');}
+  else if(a==='lpclear'){if(!ui.lpAsk){ui.lpAsk=true;render();}else{lpSet(function(L){L.blocks=[];var P=L.pos||{};Object.keys(P).forEach(function(k){P[k]={tx:0,ty:0,ix:0,iy:0,ts:1,is:1};});L.pos=P;});ui.lpAsk=false;ui.lpEdit=null;render();toast('비웠어요');}}
   else if(a==='lpclrno'){ui.lpAsk=false;render();}
   else if(a==='rdn')routineMove(id,1);
   else if(a==='editr'){var r=DB.routines[DB.cur].filter(function(x){return x.id===id;})[0];if(r){ui.editId=id;ui.formDays=r.days.slice();ui.formCat=r.cat||'etc';ui.rIco=r.ico||'';ui.rIcoOpen=false;render();document.getElementById('rName').focus();}}
