@@ -1119,7 +1119,7 @@ function normalize(db){
 }
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
-var BKEY='skyRoutine.bak',BUILD='2026-12-28 b141';
+var BKEY='skyRoutine.bak',BUILD='2026-12-28 b142';
 function dbCnt(o){var n=0;try{(o.profiles||[]).forEach(function(p){n+=((o.routines&&o.routines[p.id])?Object.keys(o.routines[p.id]).length:0)+((o.logs&&o.logs[p.id])?Object.keys(o.logs[p.id]).length:0);});}catch(e){}return n;}
 function bkRead(){try{var a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
 function bkSnap(why,force,src){try{src=src||DB;var c=dbCnt(src);if(!c)return;var s=JSON.stringify(src);if(s.length>1500000)return;var a=bkRead(),last=a[0],key=s.replace(/"updated":\d+/,''),h=0,i;for(i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=key.length+':'+h;
@@ -1855,8 +1855,9 @@ function lpTopBar(){
   return bt('s','시작',ui.lpDS)+bt('e','종료',ui.lpDE);
 }
 function lpBars(){var a=document.getElementById('lpPickBar');if(a)a.innerHTML=lpPickBar();lpRefresh();}
+function lpAutoEnd(){var sm=lpMin(ui.lpDS);if(sm!==null&&lpMin(ui.lpDE)===null){var em=(sm+10)%1440;ui.lpDE=lpTime(Math.floor(em/60)+':'+('0'+em%60).slice(-2));}}
 function lpDurVal(){if(lpMin(ui.lpDS)===null||lpMin(ui.lpDE)===null||lpMin(ui.lpDS)===lpMin(ui.lpDE))return '';return lpSpan({s:ui.lpDS,e:ui.lpDE})[1];}
-function lpDurRow(){return '<div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span class="muted">길이</span><button type="button" class="btn ghost sm" data-act="lpdur" data-id="m" aria-label="10분 줄이기" style="padding:6px 12px;font-size:16px">\u2212</button><input id="lpDur" type="number" inputmode="numeric" min="1" max="1439" step="10" class="minp" aria-label="길이(분)" value="'+lpDurVal()+'" style="width:72px;text-align:center;box-sizing:border-box;padding:6px 4px;font-size:13px"><span>분</span><button type="button" class="btn ghost sm" data-act="lpdur" data-id="p" aria-label="10분 늘리기" style="padding:6px 12px;font-size:16px">\uff0b</button></div>';}
+function lpDurRow(){return '<div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span class="muted">길이</span><button type="button" class="btn ghost sm" data-act="lpdur" data-id="m" aria-label="10분 줄이기" style="padding:6px 12px;font-size:16px">\u2212</button><input id="lpDur" type="number" inputmode="numeric" min="1" max="1439" step="10" class="minp" aria-label="길이(분)" value="'+(lpDurVal()===''?10:lpDurVal())+'" style="width:72px;text-align:center;box-sizing:border-box;padding:6px 4px;font-size:13px"><span>분</span><button type="button" class="btn ghost sm" data-act="lpdur" data-id="p" aria-label="10분 늘리기" style="padding:6px 12px;font-size:16px">\uff0b</button></div>';}
 function lpSetDur(d){var sm=lpMin(ui.lpDS),er=document.getElementById('lpErr');if(sm===null){if(er)er.textContent='시작 시각을 먼저 골라 주세요';return;}if(er)er.textContent='';d=Math.max(1,Math.min(1439,Math.round(d)));var em=(sm+d)%1440;ui.lpDE=lpTime(Math.floor(em/60)+':'+('0'+em%60).slice(-2));var ie=document.getElementById('lpE');if(ie)ie.value=ui.lpDE;lpBars();}
 function lpPickBar(){
   var p=ui.lpPick;
@@ -2331,7 +2332,7 @@ function bigSync(){
   wlOn();
   updateTimerView();
 }
-document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='lpDur'){var dv=parseInt(t.value,10);if(isNaN(dv)){lpBars();return;}lpSetDur(dv);return;}if(t&&(t.id==='lpS'||t.id==='lpE')){if(t.id==='lpS')ui.lpDS=t.value;else ui.lpDE=t.value;lpRefresh();lpBars();return;}if(!t||(t.id!=='lpTitle'&&t.id!=='lpSub'))return;lpSet(function(L){if(t.id==='lpTitle')L.title=t.value.trim();else L.sub=t.value.trim();});lpRefresh();});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='lpDur'){var dv=parseInt(t.value,10);if(isNaN(dv)){lpBars();return;}lpSetDur(dv);return;}if(t&&(t.id==='lpS'||t.id==='lpE')){if(t.id==='lpS'){ui.lpDS=t.value;lpAutoEnd();}else ui.lpDE=t.value;lpRefresh();lpBars();return;}if(!t||(t.id!=='lpTitle'&&t.id!=='lpSub'))return;lpSet(function(L){if(t.id==='lpTitle')L.title=t.value.trim();else L.sub=t.value.trim();});lpRefresh();});
 document.addEventListener('click',function(e){
   if(ui.tab==='life'&&!ui.lpPick&&!ui.stkEdit&&e.target.closest){var sl0=e.target.closest('#lpChart [data-bid]');if(sl0&&sl0.getAttribute('data-bid')){lpStartEdit(sl0.getAttribute('data-bid'));return;}}
 });
@@ -2340,7 +2341,7 @@ function lpApply(e,ch){
   var sv=ch.querySelector('svg');if(!sv)return false;var r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*400-200,y=(e.clientY-r.top)/r.height*566-300;
   if(Math.sqrt(x*x+y*y)<14)return false;
   var deg=(Math.atan2(x,-y)*180/Math.PI+360)%360,mn=(Math.round(deg/360*144)*10)%1440,v=('0'+Math.floor(mn/60)).slice(-2)+':'+('0'+(mn%60)).slice(-2),w=ui.lpPick;
-  if(w==='s'){if(ui.lpDS===v)return true;ui.lpDS=v;var i1=document.getElementById('lpS');if(i1)i1.value=v;}else{if(ui.lpDE===v)return true;ui.lpDE=v;var i2=document.getElementById('lpE');if(i2)i2.value=v;}
+  if(w==='s'){if(ui.lpDS===v)return true;ui.lpDS=v;lpAutoEnd();var i1=document.getElementById('lpS');if(i1)i1.value=v;}else{if(ui.lpDE===v)return true;ui.lpDE=v;var i2=document.getElementById('lpE');if(i2)i2.value=v;}
   lpRefresh();var pbb=document.getElementById('lpPickBar');if(pbb)pbb.innerHTML=lpPickBar();return true;
 }
 document.addEventListener('pointerdown',function(e){
@@ -2829,7 +2830,7 @@ document.addEventListener('click',function(e){
   else if(a==='lpedit'){if(!ui.stkEdit)lpStartEdit(id);}
   else if(a==='lpcancel'){ui.lpEdit=null;ui.lpIco='';ui.lpColor=LP_COL[0];ui.lpDS=ui.lpDE=null;ui.lpPick=null;render();}
   else if(a==='lpdel'){lpSet(function(L){L.blocks=L.blocks.filter(function(b){return b.id!==id;});});if(ui.lpEdit===id)ui.lpEdit=null;render();toast('지웠어요');}
-  else if(a==='lpdur'){var cd=lpDurVal();lpSetDur((cd===''?0:cd)+(id==='p'?10:-10));}
+  else if(a==='lpdur'){var cd=lpDurVal();lpSetDur((cd===''?10:cd)+(id==='p'?10:-10));}
   else if(a==='lpsave'){
     var ln=(document.getElementById('lpName').value||'').trim(),ls=document.getElementById('lpS').value,le=document.getElementById('lpE').value,lerr=document.getElementById('lpErr');
     if(!ln){lerr.textContent='이름을 적어 주세요';return;}
