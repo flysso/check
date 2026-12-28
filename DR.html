@@ -108,6 +108,8 @@
   .lpchart svg{display:block;}
   #lpSvgBox text,#lpSvgBox image,#lpSvgBox svg svg{pointer-events:none;}
   #lpSvgBox.lpdrag [data-drag],#lpSvgBox.lpdrag [data-drag] *{pointer-events:all !important;cursor:grab;touch-action:none;}
+  #lpS::-webkit-calendar-picker-indicator,#lpE::-webkit-calendar-picker-indicator{display:none;}
+  #lpDur::-webkit-outer-spin-button,#lpDur::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}#lpDur{-moz-appearance:textfield;}
   #lpSvgBox.lpdrag [data-h]{pointer-events:all !important;cursor:pointer;touch-action:none;}
   #lpSvgBox.lpdrag [data-drag]:active{cursor:grabbing;}
   .lpdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:1px solid rgba(0,0,0,.15);vertical-align:middle;}
@@ -1119,7 +1121,7 @@ function normalize(db){
 }
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
-var BKEY='skyRoutine.bak',BUILD='2026-12-28 b142';
+var BKEY='skyRoutine.bak',BUILD='2026-12-28 b143';
 function dbCnt(o){var n=0;try{(o.profiles||[]).forEach(function(p){n+=((o.routines&&o.routines[p.id])?Object.keys(o.routines[p.id]).length:0)+((o.logs&&o.logs[p.id])?Object.keys(o.logs[p.id]).length:0);});}catch(e){}return n;}
 function bkRead(){try{var a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
 function bkSnap(why,force,src){try{src=src||DB;var c=dbCnt(src);if(!c)return;var s=JSON.stringify(src);if(s.length>1500000)return;var a=bkRead(),last=a[0],key=s.replace(/"updated":\d+/,''),h=0,i;for(i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=key.length+':'+h;
@@ -1857,12 +1859,12 @@ function lpTopBar(){
 function lpBars(){var a=document.getElementById('lpPickBar');if(a)a.innerHTML=lpPickBar();lpRefresh();}
 function lpAutoEnd(){var sm=lpMin(ui.lpDS);if(sm!==null&&lpMin(ui.lpDE)===null){var em=(sm+10)%1440;ui.lpDE=lpTime(Math.floor(em/60)+':'+('0'+em%60).slice(-2));}}
 function lpDurVal(){if(lpMin(ui.lpDS)===null||lpMin(ui.lpDE)===null||lpMin(ui.lpDS)===lpMin(ui.lpDE))return '';return lpSpan({s:ui.lpDS,e:ui.lpDE})[1];}
-function lpDurRow(){return '<div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span class="muted">길이</span><button type="button" class="btn ghost sm" data-act="lpdur" data-id="m" aria-label="10분 줄이기" style="padding:6px 12px;font-size:16px">\u2212</button><input id="lpDur" type="number" inputmode="numeric" min="1" max="1439" step="10" class="minp" aria-label="길이(분)" value="'+(lpDurVal()===''?10:lpDurVal())+'" style="width:72px;text-align:center;box-sizing:border-box;padding:6px 4px;font-size:13px"><span>분</span><button type="button" class="btn ghost sm" data-act="lpdur" data-id="p" aria-label="10분 늘리기" style="padding:6px 12px;font-size:16px">\uff0b</button></div>';}
+function lpDurRow(){return '<span style="flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;margin:0 1px"><button type="button" class="btn ghost sm" data-act="lpdur" data-id="m" aria-label="10분 줄이기" style="padding:3px 6px;font-size:14px;line-height:1">\u2212</button><input id="lpDur" type="number" inputmode="numeric" min="1" max="1439" step="10" class="minp" aria-label="길이(분)" value="'+(lpDurVal()===''?10:lpDurVal())+'" style="width:30px;box-sizing:border-box;padding:5px 0;font-size:11px;text-align:center"><span style="font-size:11px">분</span><button type="button" class="btn ghost sm" data-act="lpdur" data-id="p" aria-label="10분 늘리기" style="padding:3px 6px;font-size:14px;line-height:1">\uff0b</button></span>';}
 function lpSetDur(d){var sm=lpMin(ui.lpDS),er=document.getElementById('lpErr');if(sm===null){if(er)er.textContent='시작 시각을 먼저 골라 주세요';return;}if(er)er.textContent='';d=Math.max(1,Math.min(1439,Math.round(d)));var em=(sm+d)%1440;ui.lpDE=lpTime(Math.floor(em/60)+':'+('0'+em%60).slice(-2));var ie=document.getElementById('lpE');if(ie)ie.value=ui.lpDE;lpBars();}
 function lpPickBar(){
   var p=ui.lpPick;
-  function cell(k,lb,id,val,btn){return '<div style="display:flex;align-items:center;gap:4px;min-width:0"><button type="button" class="btn sm'+(p===k?'':' ghost')+'" data-act="lppick" data-id="'+k+'" aria-pressed="'+(p===k)+'" aria-label="'+btn+'" style="flex:0 0 auto;white-space:nowrap;padding:6px 8px;font-size:12px">'+(p===k?lb+' 완료':lb+' 설정')+'</button><input id="'+id+'" type="time" step="600" class="minp" aria-label="'+lb+' 시각" value="'+(lpMin(val)!==null?lpTime(val):'')+'" style="flex:0 0 auto;width:100px;box-sizing:border-box;padding:6px 2px;font-size:12px"></div>';}
-  return '<div style="display:grid;grid-template-columns:auto auto;justify-content:start;gap:6px 12px;margin-top:8px">'+cell('s','시작','lpS',ui.lpDS,'시작 설정')+cell('e','종료','lpE',ui.lpDE,'종료 설정')+'</div>'+lpDurRow()+(p?'<p class="muted" style="margin:6px 0 0">시계를 누르고 그대로 끌어서 맞춰 보세요. 10분 단위로 맞춰져요. 다 맞추면 위의 완료 버튼을 눌러 주세요.</p>':'<p class="muted" style="margin:6px 0 0">시각을 직접 고르거나, 설정 버튼을 누르고 시계를 눌러서 정할 수 있어요.</p>');
+  function cell(k,lb,id,val,btn){return '<button type="button" class="btn sm'+(p===k?'':' ghost')+'" data-act="lppick" data-id="'+k+'" aria-pressed="'+(p===k)+'" aria-label="'+btn+'" style="flex:0 0 auto;white-space:nowrap;padding:5px 4px;font-size:11px">'+(p===k?lb+' 완료':lb+' 설정')+'</button><input id="'+id+'" type="time" step="600" class="minp" aria-label="'+lb+' 시각" value="'+(lpMin(val)!==null?lpTime(val):'')+'" style="flex:1 1 0;min-width:44px;width:0;box-sizing:border-box;padding:5px 1px;font-size:11px">';}
+  return '<div style="display:flex;flex-wrap:nowrap;align-items:center;gap:3px;margin-top:8px">'+cell('s','시작','lpS',ui.lpDS,'시작 설정')+lpDurRow()+cell('e','종료','lpE',ui.lpDE,'종료 설정')+'</div>'+(p?'<p class="muted" style="margin:6px 0 0">시계를 누르고 그대로 끌어서 맞춰 보세요. 10분 단위로 맞춰져요. 다 맞추면 위의 완료 버튼을 눌러 주세요.</p>':'<p class="muted" style="margin:6px 0 0">시각을 직접 고르거나, 설정 버튼을 누르고 시계를 눌러서 정할 수 있어요.</p>');
 }
 function lpTime(t){var m=lpMin(t);return m===null?'--:--':('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2);}
 function renderLife(){
