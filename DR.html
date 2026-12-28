@@ -1116,7 +1116,7 @@ function normalize(db){
 }
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
-var BKEY='skyRoutine.bak',BUILD='2026-12-28 b134';
+var BKEY='skyRoutine.bak',BUILD='2026-12-28 b135';
 function dbCnt(o){var n=0;try{(o.profiles||[]).forEach(function(p){n+=((o.routines&&o.routines[p.id])?Object.keys(o.routines[p.id]).length:0)+((o.logs&&o.logs[p.id])?Object.keys(o.logs[p.id]).length:0);});}catch(e){}return n;}
 function bkRead(){try{var a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
 function bkSnap(why,force,src){try{src=src||DB;var c=dbCnt(src);if(!c)return;var s=JSON.stringify(src);if(s.length>1500000)return;var a=bkRead(),last=a[0],key=s.replace(/"updated":\d+/,''),h=0,i;for(i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=key.length+':'+h;
@@ -1879,22 +1879,29 @@ function renderLife(){
 function lpStartEdit(id){var eb=((lpData().blocks)||[]).filter(function(b){return b.id===id;})[0];if(!eb)return;ui.lpEdit=id;ui.lpIco=eb.i||'';ui.lpColor=eb.c||LP_COL[0];ui.lpCat=null;ui.lpDS=eb.s;ui.lpDE=eb.e;ui.lpPick=null;ui.stkEdit=false;ui.stkSel=null;render();var lf=document.getElementById('lpForm');if(lf&&lf.scrollIntoView)lf.scrollIntoView({behavior:'smooth',block:'center'});}
 function lpRefresh(){var b=document.getElementById('lpSvgBox');if(b)b.innerHTML=lpSvg(true);}
 function lpSet(fn){DB.life=DB.life||{};var L=DB.life[DB.cur]=DB.life[DB.cur]||{title:'',sub:'',blocks:[]};if(!L.blocks)L.blocks=[];L.blocks=L.blocks.filter(function(b){return b&&!b.x;});fn(L);L.blocks=(L.blocks||[]).filter(function(b){return b&&!b.x;});if(!L.blocks.length)L.blocks=[{id:'_clr',x:1}];save();}
-function lpFont(svg){
-  var txt=svg.replace(/<[^>]*>/g,'').replace(/&[a-z#0-9]+;/g,''),seen={},ch='',i;
-  for(i=0;i<txt.length;i++){if(!seen[txt[i]]){seen[txt[i]]=1;ch+=txt[i];}}
-  ch+='0123456789:~ ';
-  return fetch('https://fonts.googleapis.com/css2?family=Jua&text='+encodeURIComponent(ch)).then(function(r){return r.text();}).then(function(css){
-    var m=/url\(([^)]+)\)/.exec(css);if(!m)return '';
-    return fetch(m[1].replace(/['"]/g,'')).then(function(r){return r.blob();}).then(function(bl){return new Promise(function(ok){var fr=new FileReader();fr.onload=function(){ok("@font-face{font-family:'Jua';src:url("+fr.result+");}");};fr.onerror=function(){ok('');};fr.readAsDataURL(bl);});});
-  }).catch(function(){return '';});
-}
 function lpImage(){
-  var svg0=lpSvg(false,true).replace('width="100%"','width="1654" height="2339"');
-  lpFont(svg0).then(function(css){lpImage2(css?svg0.replace(/^(<svg[^>]*>)/,'$1<defs><style>'+css+'</style></defs>'):svg0);});
-}
-function lpImage2(svg){
-  var img=new Image();
-  img.onload=function(){try{var c=document.createElement('canvas');c.width=1654;c.height=2339;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1654,2339);x.drawImage(img,0,0,1654,2339);c.toBlob(function(bl){if(!bl){toast('이미지를 만들지 못했어요');return;}var u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='생활계획표.png';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},1500);toast('이미지로 저장했어요');},'image/png');}catch(e){toast('이미지를 만들지 못했어요');}};
+  var svg0=lpSvg(false,true).replace('width="100%"','width="1654" height="2339"'),doc,texts=[],T,i,svg,chars='';
+  try{
+    doc=new DOMParser().parseFromString(svg0,'image/svg+xml');
+    T=doc.getElementsByTagName('text');
+    for(i=0;i<T.length;i++){var e=T[i],tr=/rotate\(([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\)/.exec(e.getAttribute('transform')||'');
+      texts.push({t:e.textContent,x:+e.getAttribute('x'),y:+e.getAttribute('y'),fs:+e.getAttribute('font-size')||12,fill:e.getAttribute('fill')||'#000',st:e.getAttribute('stroke'),sw:+e.getAttribute('stroke-width')||0,an:e.getAttribute('text-anchor')||'start',fw:e.getAttribute('font-weight')||'400',dy:e.getAttribute('dy')==='.35em'?0.35:0,rot:tr?+tr[1]:0});chars+=e.textContent;}
+    while(T.length)T[0].parentNode.removeChild(T[0]);
+    svg=new XMLSerializer().serializeToString(doc);
+  }catch(e){svg=svg0;texts=[];}
+  var img=new Image(),font='"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  img.onload=function(){
+    var go=function(){try{
+      var c=document.createElement('canvas');c.width=1654;c.height=2339;var x=c.getContext('2d'),k=1654/400;
+      x.fillStyle='#fff';x.fillRect(0,0,1654,2339);x.drawImage(img,0,0,1654,2339);
+      texts.forEach(function(o){x.save();x.translate(o.x*k,o.y*k);if(o.rot)x.rotate(o.rot*Math.PI/180);
+        x.font=(o.fw==='700'||o.fw==='bold'?'bold ':'')+(o.fs*k)+'px '+font;x.textAlign=o.an==='middle'?'center':(o.an==='end'?'right':'left');x.textBaseline='alphabetic';x.lineJoin='round';
+        var yy=o.dy*o.fs*k;if(o.st&&o.sw){x.lineWidth=o.sw*k;x.strokeStyle=o.st;x.strokeText(o.t,0,yy);}
+        x.fillStyle=o.fill;x.fillText(o.t,0,yy);x.restore();});
+      c.toBlob(function(bl){if(!bl){toast('이미지를 만들지 못했어요');return;}var u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='생활계획표.png';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},1500);toast('이미지로 저장했어요');},'image/png');
+    }catch(e){toast('이미지를 만들지 못했어요');}};
+    if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('16px "Jua"',chars),document.fonts.load('bold 16px "Jua"',chars)]).then(go,go);}else go();
+  };
   img.onerror=function(){toast('이미지를 만들지 못했어요');};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
