@@ -1118,7 +1118,7 @@ function normalize(db){
 }
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
-var BKEY='skyRoutine.bak',BUILD='2026-12-28 b136';
+var BKEY='skyRoutine.bak',BUILD='2026-12-28 b137';
 function dbCnt(o){var n=0;try{(o.profiles||[]).forEach(function(p){n+=((o.routines&&o.routines[p.id])?Object.keys(o.routines[p.id]).length:0)+((o.logs&&o.logs[p.id])?Object.keys(o.logs[p.id]).length:0);});}catch(e){}return n;}
 function bkRead(){try{var a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
 function bkSnap(why,force,src){try{src=src||DB;var c=dbCnt(src);if(!c)return;var s=JSON.stringify(src);if(s.length>1500000)return;var a=bkRead(),last=a[0],key=s.replace(/"updated":\d+/,''),h=0,i;for(i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=key.length+':'+h;
@@ -1811,7 +1811,7 @@ function lpSvg(mk,withStk){
   h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#fbfcfd" stroke="#cfd8e3" stroke-width="1.5"/>';
   bl.forEach(function(b){
     var sp=lpSpan(b),s=sp[0],d=sp[1],col=/^#[0-9a-f]{6}$/i.test(b.c||'')?b.c:LP_COL[0],p1,p2,path;
-    var sk=(mk&&ui.lpEdit===b.id)?'#2a8fd0':'#fff',sw=(mk&&ui.lpEdit===b.id)?3:1.5,da=' data-bid="'+esc(b.id||'')+'" style="cursor:pointer"';
+    var sk=(mk&&!ui.stkEdit&&ui.lpEdit===b.id)?'#2a8fd0':'#fff',sw=(mk&&!ui.stkEdit&&ui.lpEdit===b.id)?3:1.5,da=ui.stkEdit?'':' data-bid="'+esc(b.id||'')+'" style="cursor:pointer"';
     if(d>=1439.5)path='<circle'+da+' cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+col+'" stroke="'+sk+'" stroke-width="'+sw+'"/>';
     else{p1=lpPol(cx,cy,R,s);p2=lpPol(cx,cy,R,s+d);path='<path'+da+' d="M'+cx+' '+cy+'L'+p1[0].toFixed(2)+' '+p1[1].toFixed(2)+'A'+R+' '+R+' 0 '+(d>720?1:0)+' 1 '+p2[0].toFixed(2)+' '+p2[1].toFixed(2)+'Z" fill="'+col+'" stroke="'+sk+'" stroke-width="'+sw+'"/>';}
     h+=path;
@@ -2672,7 +2672,7 @@ document.addEventListener('click',function(e){
     DB.ddays=DB.ddays||{};(DB.ddays[DB.cur]=DB.ddays[DB.cur]||[]).push({id:uid(),name:dn,date:dt,c:Date.now(),dd:!!document.getElementById('ddChk').checked,ico:(ui.ddF&&ui.ddF.ico!=null)?ui.ddF.ico:null,col:(ui.ddF&&ui.ddF.col)||null});ui.ddF=null;ui.ddPick=false;save();render();toast(document.getElementById('ddChk')&&0?'':'추가했어요');}
   else if(a==='ddsort'){var ls=(DB.ddays&&DB.ddays[DB.cur])||[];ls.forEach(function(x,i){if(x.c==null)x.c=i;});
     ls.sort(k==='date'?function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.c-b.c);}:function(a,b){return a.c-b.c;});save();render();toast(k==='date'?'날짜순으로 정렬했어요':'등록순으로 정렬했어요');}
-  else if(a==='stkedit'){ui.stkEdit=!ui.stkEdit;ui.stkSel=null;render();}
+  else if(a==='stkedit'){ui.stkEdit=!ui.stkEdit;ui.stkSel=null;if(ui.stkEdit){ui.lpEdit=null;ui.lpPick=null;ui.lpAsk=false;}render();}
   else if(a==='stkdraw'){if(myDraws().length>=30){toast('내 그림은 30개까지예요. 안 쓰는 그림을 지워 주세요');return;}openDraw();}
   else if(a==='mydel'){var ml=myDraws(),mi;for(mi=0;mi<ml.length;mi++)if(ml[mi].id===id){ml.splice(mi,1);break;}save();render();toast('그림을 지웠어요');}
   else if(a==='stkcat'){ui.stkCat=id;render();}
@@ -2805,7 +2805,7 @@ document.addEventListener('click',function(e){
   else if(a==='lpemo'){ui.lpIco=(ui.lpIco===id)?'':id;var le1=document.getElementById('lpEmo');if(le1)le1.innerHTML=lpEmoChips();}
   else if(a==='lpdraw'){if(myDraws().length>=30){toast('내 그림은 30개까지예요');return;}openDraw(function(nid){ui.lpIco='u:'+nid;ui.lpCat='내 그림';var le2=document.getElementById('lpEmo');if(le2)le2.innerHTML=lpEmoChips();toast('그림을 아이콘으로 등록했어요');});}
   else if(a==='lpcol'){ui.lpColor=id;var lc=document.getElementById('lpCol');if(lc)lc.innerHTML=lpColChips();}
-  else if(a==='lpedit')lpStartEdit(id);
+  else if(a==='lpedit'){if(!ui.stkEdit)lpStartEdit(id);}
   else if(a==='lpcancel'){ui.lpEdit=null;ui.lpIco='';ui.lpColor=LP_COL[0];ui.lpDS=ui.lpDE=null;ui.lpPick=null;render();}
   else if(a==='lpdel'){lpSet(function(L){L.blocks=L.blocks.filter(function(b){return b.id!==id;});});if(ui.lpEdit===id)ui.lpEdit=null;render();toast('지웠어요');}
   else if(a==='lpsave'){
