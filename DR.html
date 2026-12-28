@@ -1116,7 +1116,7 @@ function normalize(db){
 }
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
-var BKEY='skyRoutine.bak',BUILD='2026-12-28 b132';
+var BKEY='skyRoutine.bak',BUILD='2026-12-28 b133';
 function dbCnt(o){var n=0;try{(o.profiles||[]).forEach(function(p){n+=((o.routines&&o.routines[p.id])?Object.keys(o.routines[p.id]).length:0)+((o.logs&&o.logs[p.id])?Object.keys(o.logs[p.id]).length:0);});}catch(e){}return n;}
 function bkRead(){try{var a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
 function bkSnap(why,force,src){try{src=src||DB;var c=dbCnt(src);if(!c)return;var s=JSON.stringify(src);if(s.length>1500000)return;var a=bkRead(),last=a[0],key=s.replace(/"updated":\d+/,''),h=0,i;for(i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=key.length+':'+h;
@@ -2088,7 +2088,7 @@ function treasureHtml(pid){
   h+='<p class="muted" style="margin:0 0 14px">할 일 2개를 끝낼 때마다 '+C.noun+' 1개, 오늘 할 일을 모두 끝내면 보너스 상자가 열려요.</p>';}
   h+='<button type="button" class="notehd dexhd" data-act="dextoggle" aria-expanded="'+!!ui.dexOpen+'">📖 식물 도감<span class="nb">'+kinds+'/'+PLANT_N+'</span><span class="ar">'+(ui.dexOpen?'접기 ▲':'펼치기 ▼')+'</span></button>';
   if(!ui.dexOpen){lastNew=null;return h+'</div>';}
-  var RO={myth:-1,legend:0,epic:1,rare2:2,uncommon:3,norm:4},ord=[];
+  var RO={legend:-1,myth:0,epic:1,rare2:2,uncommon:3,norm:4},ord=[];
   for(i=0;i<PLANT_N;i++)ord.push(i);
   var dsort=ui.dexSort||'num',gat=t.gotAt||{};
   ord.sort(function(a,b){
