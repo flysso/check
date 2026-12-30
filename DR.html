@@ -1120,7 +1120,7 @@ function normalize(db){
 }
 function validDB(o){return o&&typeof o==='object'&&Array.isArray(o.profiles)&&o.profiles.length>0&&o.profiles.every(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string';})&&o.routines&&typeof o.routines==='object'&&o.logs&&typeof o.logs==='object';}
 var storageWarned=false;
-var BKEY='skyRoutine.bak',BUILD='2026-12-28 b147';
+var BKEY='skyRoutine.bak',BUILD='2026-12-30 b148';
 function dbCnt(o){var n=0;try{(o.profiles||[]).forEach(function(p){n+=((o.routines&&o.routines[p.id])?Object.keys(o.routines[p.id]).length:0)+((o.logs&&o.logs[p.id])?Object.keys(o.logs[p.id]).length:0);});}catch(e){}return n;}
 function bkRead(){try{var a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
 function bkSnap(why,force,src){try{src=src||DB;var c=dbCnt(src);if(!c)return;var s=JSON.stringify(src);if(s.length>1500000)return;var a=bkRead(),last=a[0],key=s.replace(/"updated":\d+/,''),h=0,i;for(i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=key.length+':'+h;
@@ -2520,7 +2520,9 @@ function saveRoutine(){
   var list=DB.routines[DB.cur],rmemo=document.getElementById('rMemo').value.trim();
   if(ui.editId){var r=list.filter(function(x){return x.id===ui.editId;})[0];if(r)editRoutine(DB.cur,r,{name:n,min:m,cat:ui.formCat,days:ui.formDays.slice(),memo:rmemo,ico:ui.rIco||undefined});ui.editId=null;}
   else{var nr={id:uid(),name:n,min:m,cat:ui.formCat,memo:rmemo,days:ui.formDays.slice(),from:todayKey()};if(ui.rIco)nr.ico=ui.rIco;if(ui.rMode==='exam')nr.exam=true;else if(ui.rMode==='vac')nr.vac=true;list.push(nr);}
-  ui.formDays=[ui.rwDay];ui.formCat='subj';ui.rIco='';ui.rIcoOpen=false;save();render();toast('저장했어요');
+  ui.formDays=[ui.rwDay];ui.formCat='subj';ui.rIco='';ui.rIcoOpen=false;save();render();
+  var KN={normal:'평소',exam:'시험',vac:'방학'},rk=ui.editId?null:(ui.rMode==='exam'||ui.rMode==='vac'?ui.rMode:'normal'),am=modeOf(DB.cur,todayKey());
+  toast(rk&&rk!==am?('저장했어요. 오늘은 '+KN[am]+' 루틴 중이라 '+KN[rk]+' 루틴은 오늘 안 보여요'):'저장했어요');
 }
 function addSampleRoutines(){
   var L=DB.routines[DB.cur];
