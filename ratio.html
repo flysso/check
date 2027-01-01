@@ -53,6 +53,15 @@ svg{width:100%;height:auto;display:block}
   <div class="ans hide" id="ans"></div>
 </div>
 
+<div class="card" id="why">
+  <b>왜 분수를 거꾸로 뒤집어서 비를 만들까?</b>
+  <div id="whyBody"></div>
+  <div style="margin-top:10px">겹친 부분의 넓이를 직접 정해 보세요:
+    <input id="ovIn" type="number" min="1" value="10" style="width:80px;font:inherit;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"> 칸
+  </div>
+  <div id="whyNum" class="say" style="margin-top:10px"></div>
+</div>
+
 <div class="card">
   <b>한 줄로 정리</b>
   <p id="formula" style="margin:6px 0 0"></p>
@@ -88,8 +97,25 @@ function render(){
   var an=document.getElementById('ans');
   if(step===4){an.classList.remove('hide');an.innerHTML='가 : 나 = <b>'+i.L+' : '+i.R+'</b>';}else an.classList.add('hide');
   document.getElementById('formula').innerHTML='겹친 부분 = 가 × '+fr(p.a,p.b)+' = 나 × '+fr(p.c,p.d)+' 이면, <b>가 : 나 = '+fr(p.c,p.d)+' : '+fr(p.a,p.b)+'</b> 이에요. 곱해서 같은 값이 되는 두 수는 한쪽이 클수록 다른 쪽이 작아요.';
+  whyRender(p);
   var bigger=(p.a/p.b<p.c/p.d)?'가':'나';
   document.getElementById('warn').innerHTML='<b>순서 확인하는 법</b><br>겹친 부분이 차지하는 비율이 <b>작은 쪽</b>이 원래 도형이 <b>더 커요</b>. 여기서는 '+fr(p.a,p.b)+' 와 '+fr(p.c,p.d)+' 중 '+(p.a/p.b<p.c/p.d?fr(p.a,p.b):fr(p.c,p.d))+'이 더 작으니 <b>'+bigger+'가 더 큰 도형</b>이고, 비에서도 '+bigger+'쪽 숫자가 커야 해요. 숫자가 큰 쪽을 거꾸로 쓰지 않았는지 확인해 보세요.';
+}
+function whyRender(p){
+  var pa=Math.round(p.a/p.b*1000)/10,pc=Math.round(p.c/p.d*1000)/10;
+  var more=p.a/p.b>p.c/p.d?'가':'나',less=more==='가'?'나':'가';
+  document.getElementById('whyBody').innerHTML=
+   '<p style="margin:8px 0 4px"><b>1. 노란 조각은 하나뿐이에요.</b> 가에서 떼어 본 노란 조각과 나에서 떼어 본 노란 조각은 같은 조각이에요.</p>'+
+   '<p style="margin:4px 0"><b>2. 그런데 차지하는 몫이 달라요.</b> 노란 조각은 가의 '+fr(p.a,p.b)+' (약 '+pa+'%), 나의 '+fr(p.c,p.d)+' (약 '+pc+'%)예요.</p>'+
+   '<p style="margin:4px 0"><b>3. 같은 조각이 더 큰 몫이면 그 도형은 작아요.</b> 같은 조각이 '+more+'에서는 큰 몫(약 '+(more==='가'?pa:pc)+'%), '+less+'에서는 작은 몫(약 '+(more==='가'?pc:pa)+'%)을 차지하니, '+more+'는 작은 도형이고 '+less+'는 큰 도형이에요.</p>'+
+   '<p style="margin:4px 0"><b>4. 그래서 분수에서 "큰 쪽 몫"이 작은 도형 쪽이에요.</b> 분수 자체를 비에 그대로 쓰면 순서가 거꾸로 돼요. 분수를 뒤집어서(분모가 위로) 써야 해요.</p>';
+  var ov=Math.max(1,parseFloat(document.getElementById('ovIn').value)||10);
+  var A=ov*p.b/p.a,B=ov*p.d/p.c,r=function(x){return Math.round(x*100)/100;};
+  document.getElementById('whyNum').innerHTML=
+   '겹친 부분이 <b>'+ov+'칸</b>이라면<br>'+
+   '가 × '+fr(p.a,p.b)+' = '+ov+' 이니까 가 = '+ov+' ÷ '+fr(p.a,p.b)+' = <b>'+r(A)+'칸</b><br>'+
+   '나 × '+fr(p.c,p.d)+' = '+ov+' 이니까 나 = '+ov+' ÷ '+fr(p.c,p.d)+' = <b>'+r(B)+'칸</b><br>'+
+   '가 : 나 = '+r(A)+' : '+r(B)+' = <b>'+info().L+' : '+info().R+'</b> (겹친 부분을 몇 칸으로 정해도 비는 똑같아요)';
 }
 function drawVenn(p){
   var s='';
@@ -134,6 +160,7 @@ function drawBars(i){
   document.getElementById('bars').innerHTML=s;
 }
 document.querySelectorAll('.tabs .pill').forEach(function(b){b.onclick=function(){cur=b.dataset.p;step=0;document.querySelectorAll('.tabs .pill').forEach(function(x){x.classList.toggle('on',x===b);});render();};});
+document.getElementById('ovIn').oninput=function(){whyRender(P[cur]);};
 render();
 </script>
 </body>
