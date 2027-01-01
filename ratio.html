@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>겹친 부분으로 넓이의 비 구하기</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f9fd;--card:#fff;--ink:#27404f;--mut:#6b8594;--sky:#4aa8e0;--mint:#4cc9a8;--line:#cfe3ee;--a:#ff8a65;--b:#4aa8e0;--ov:#ffd54f;}
+@media (prefers-color-scheme:dark){:root{--bg:#14222b;--card:#1d303b;--ink:#e6f2f8;--mut:#9fb8c6;--line:#34505f;--ov:#e0b63a;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Jua',system-ui,sans-serif;line-height:1.55;padding:14px;}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:22px;margin:6px 0 12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.pill{border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;border-radius:999px;padding:8px 16px;cursor:pointer}
+.pill.on{background:var(--sky);border-color:var(--sky);color:#fff}
+.pill.mint{background:var(--mint);border-color:var(--mint);color:#fff}
+.q{font-size:18px}
+.q b{color:var(--a)} .q i{font-style:normal;color:var(--b);font-weight:700}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px;font-size:.95em}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.say{background:#eaf7f2;border-radius:16px;padding:12px 14px;min-height:68px;font-size:17px}
+@media (prefers-color-scheme:dark){.say{background:#1b3a36}}
+svg{width:100%;height:auto;display:block}
+.ans{font-size:26px;text-align:center;padding:10px;border-radius:16px;background:#fff6d8;color:#5a4300;margin-top:10px}
+@media (prefers-color-scheme:dark){.ans{background:#4a3d12;color:#ffe9a6}}
+.warn{background:#fff0ec;border-radius:16px;padding:12px 14px;margin-top:10px}
+@media (prefers-color-scheme:dark){.warn{background:#46271f}}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>겹친 부분으로 넓이의 비 구하기</h1>
+
+<div class="tabs">
+  <button class="pill on" data-p="11">11번 (삼각형, 원)</button>
+  <button class="pill" data-p="12">12번 (사각형, 원)</button>
+</div>
+
+<div class="card">
+  <div class="q" id="question"></div>
+</div>
+
+<div class="card">
+  <svg id="venn" viewBox="0 0 400 180" role="img" aria-label="겹친 도형 그림"></svg>
+  <div class="steps" id="steps"></div>
+  <div class="say" id="say"></div>
+  <svg id="bars" viewBox="0 0 400 224" role="img" aria-label="막대로 비교하기"></svg>
+  <div class="ans hide" id="ans"></div>
+</div>
+
+<div class="card">
+  <b>한 줄로 정리</b>
+  <p id="formula" style="margin:6px 0 0"></p>
+  <div class="warn" id="warn"></div>
+</div>
+</div>
+
+<script>
+var P={
+ '11':{shape:'삼각형',a:2,b:5,c:1,d:8},
+ '12':{shape:'사각형',a:2,b:9,c:3,d:7}
+};
+var cur='11',step=0;
+function gcd(x,y){return y?gcd(y,x%y):x;}
+function fr(n,d){return '<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';}
+function info(){var p=P[cur],g=gcd(p.b*p.c,p.a*p.d);return {p:p,L:p.b*p.c/g,R:p.a*p.d/g};}
+var SAY=[
+ function(i){return '먼저 두 도형이 <b style="color:#e6a800">겹친 부분(노란색)</b>을 찾아요. 이 겹친 부분은 <b>가에도, 나에도 똑같이 들어 있는 같은 조각</b>이에요. 이 조각의 크기를 기준으로 삼을 거예요.';},
+ function(i){var p=i.p;return '겹친 부분은 가의 '+fr(p.a,p.b)+'예요. 가를 '+p.b+'칸으로 똑같이 나누면, 그중 <b>'+p.a+'칸</b>이 겹친 부분이에요. 그러니 겹친 부분 1조각 = 가의 '+p.a+'칸이에요.';},
+ function(i){var p=i.p;return '겹친 부분은 나의 '+fr(p.c,p.d)+'예요. 나를 '+p.d+'칸으로 똑같이 나누면, 그중 <b>'+p.c+'칸</b>이 겹친 부분이에요. 같은 겹친 조각인데 나는 칸이 더 '+(p.c/p.d<p.a/p.b?'작고 많아요':'크고 적어요')+'.';},
+ function(i){var p=i.p;return '겹친 조각(노란색) 길이를 똑같이 맞추고 나란히 놓았어요. 가 전체는 겹친 조각의 '+fr(p.b,p.a)+'배, 나 전체는 겹친 조각의 '+fr(p.d,p.c)+'배예요.';},
+ function(i){var p=i.p;return '가 : 나 = '+fr(p.b,p.a)+' : '+fr(p.d,p.c)+' 이에요. 분수 비는 양쪽에 <b>'+(p.a*p.c)+'</b>(두 분모의 공통 배수)를 곱해 자연수로 바꿔요. 그러면 '+(p.b*p.c)+' : '+(p.a*p.d)+' 이고, 약분하면 <b>'+i.L+' : '+i.R+'</b>이에요.';}
+];
+function render(){
+  var i=info(),p=i.p;
+  document.getElementById('question').innerHTML=p.shape+' <b>가</b>와 원 <i>나</i>가 겹쳐 있어요. 겹친 부분의 넓이는 가의 '+fr(p.a,p.b)+', 나의 '+fr(p.c,p.d)+'예요. 가와 나의 넓이의 비를 간단한 자연수의 비로 나타내 보세요.';
+  var st=document.getElementById('steps');st.innerHTML='';
+  ['1 겹친 부분','2 가 칸 나누기','3 나 칸 나누기','4 나란히 비교','5 비 구하기'].forEach(function(t,k){
+    var b=document.createElement('button');b.className='pill'+(k===step?' mint':'');b.textContent=t;b.onclick=function(){step=k;render();};st.appendChild(b);
+  });
+  document.getElementById('say').innerHTML=SAY[step](i);
+  drawVenn(p);drawBars(i);
+  var an=document.getElementById('ans');
+  if(step===4){an.classList.remove('hide');an.innerHTML='가 : 나 = <b>'+i.L+' : '+i.R+'</b>';}else an.classList.add('hide');
+  document.getElementById('formula').innerHTML='겹친 부분 = 가 × '+fr(p.a,p.b)+' = 나 × '+fr(p.c,p.d)+' 이면, <b>가 : 나 = '+fr(p.c,p.d)+' : '+fr(p.a,p.b)+'</b> 이에요. 곱해서 같은 값이 되는 두 수는 한쪽이 클수록 다른 쪽이 작아요.';
+  var bigger=(p.a/p.b<p.c/p.d)?'가':'나';
+  document.getElementById('warn').innerHTML='<b>순서 확인하는 법</b><br>겹친 부분이 차지하는 비율이 <b>작은 쪽</b>이 원래 도형이 <b>더 커요</b>. 여기서는 '+fr(p.a,p.b)+' 와 '+fr(p.c,p.d)+' 중 '+(p.a/p.b<p.c/p.d?fr(p.a,p.b):fr(p.c,p.d))+'이 더 작으니 <b>'+bigger+'가 더 큰 도형</b>이고, 비에서도 '+bigger+'쪽 숫자가 커야 해요. 숫자가 큰 쪽을 거꾸로 쓰지 않았는지 확인해 보세요.';
+}
+function drawVenn(p){
+  var s='';
+  var hl=(step===0)?'#ffd54f':'#ffe58a';
+  if(cur==='11'){
+    s+='<polygon points="40,20 40,150 215,150" fill="#ffe9e0" stroke="#ff8a65" stroke-width="3"/>';
+    s+='<circle cx="240" cy="105" r="68" fill="#e4f3fc" stroke="#4aa8e0" stroke-width="3"/>';
+    s+='<clipPath id="cp"><polygon points="40,20 40,150 215,150"/></clipPath><circle cx="240" cy="105" r="68" fill="'+hl+'" clip-path="url(#cp)"/>';
+    s+='<polygon points="40,20 40,150 215,150" fill="none" stroke="#ff8a65" stroke-width="3"/><circle cx="240" cy="105" r="68" fill="none" stroke="#4aa8e0" stroke-width="3"/>';
+    s+='<text x="70" y="110" font-size="22" fill="#e64a19">가</text><text x="262" y="130" font-size="22" fill="#1e88c7">나</text>';
+  }else{
+    s+='<polygon points="110,10 200,90 110,170 20,90" fill="#ffe9e0" stroke="#ff8a65" stroke-width="3"/>';
+    s+='<circle cx="225" cy="90" r="60" fill="#e4f3fc" stroke="#4aa8e0" stroke-width="3"/>';
+    s+='<clipPath id="cp"><polygon points="110,10 200,90 110,170 20,90"/></clipPath><circle cx="225" cy="90" r="60" fill="'+hl+'" clip-path="url(#cp)"/>';
+    s+='<polygon points="110,10 200,90 110,170 20,90" fill="none" stroke="#ff8a65" stroke-width="3"/><circle cx="225" cy="90" r="60" fill="none" stroke="#4aa8e0" stroke-width="3"/>';
+    s+='<text x="95" y="98" font-size="22" fill="#e64a19">가</text><text x="250" y="120" font-size="22" fill="#1e88c7">나</text>';
+  }
+  s+='<text x="200" y="172" font-size="14" fill="#c79100" text-anchor="middle">노란색 = 겹친 부분</text>';
+  document.getElementById('venn').innerHTML=s;
+}
+function drawBars(i){
+  var p=i.p,W=360,x0=20,ow=W/ (Math.max(p.b/p.a,p.d/p.c)); // overlap width so the longer bar fits
+  var wa=ow*p.b/p.a,wb=ow*p.d/p.c,s='';
+  function bar(y,w,n,k,col,lab,show,cellw){
+    var t='<text x="'+x0+'" y="'+(y-8)+'" font-size="16" fill="'+col+'">'+lab+'</text>';
+    if(!show)return t;
+    for(var j=0;j<n;j++){
+      var f=j<k?'#ffd54f':(col==='#e64a19'?'#ffe9e0':'#e4f3fc');
+      t+='<rect x="'+(x0+j*cellw)+'" y="'+y+'" width="'+cellw+'" height="40" fill="'+f+'" stroke="'+col+'" stroke-width="2"/>';
+    }
+    return t;
+  }
+  var showA=step>=1,showB=step>=2;
+  s+=bar(40,wa,p.b,p.a,'#e64a19','가 ('+p.b+'칸 중 '+p.a+'칸이 겹침)',showA,wa/p.b);
+  s+=bar(140,wb,p.d,p.c,'#1e88c7','나 ('+p.d+'칸 중 '+p.c+'칸이 겹침)',showB,wb/p.d);
+  if(step>=3){
+    s+='<line x1="'+(x0+ow)+'" y1="30" x2="'+(x0+ow)+'" y2="186" stroke="#c79100" stroke-width="2" stroke-dasharray="5 4"/>';
+    s+='<text x="'+(x0+W)+'" y="216" text-anchor="end" font-size="14" fill="#c79100">점선: 겹친 조각 길이를 똑같이 맞춤</text>';
+    s+='<text x="'+(x0+wa)+'" y="98" text-anchor="end" font-size="14" fill="#e64a19">가 = 겹침의 '+p.b+'/'+p.a+'배</text>';
+    s+='<text x="'+(x0+wb)+'" y="198" text-anchor="end" font-size="14" fill="#1e88c7">나 = 겹침의 '+p.d+'/'+p.c+'배</text>';
+  }
+  document.getElementById('bars').innerHTML=s;
+}
+document.querySelectorAll('.tabs .pill').forEach(function(b){b.onclick=function(){cur=b.dataset.p;step=0;document.querySelectorAll('.tabs .pill').forEach(function(x){x.classList.toggle('on',x===b);});render();};});
+render();
+</script>
+</body>
+</html>
